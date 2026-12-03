@@ -23,9 +23,13 @@ export const OpeningAnimation: React.FC<OpeningAnimationProps> = ({
           transition={{ duration: 1.2, ease: "easeInOut" }}
           onAnimationComplete={onAnimationComplete}
         >
-          {/* Radial oxblood glow swelling from center */}
+          {/* Radial oxblood glow swelling from center (zero blur filter for mobile GPU) */}
           <motion.div
-            className="w-[600px] h-[600px] sm:w-[900px] sm:h-[900px] rounded-full bg-radial from-burgundy/40 via-oxblood/20 to-transparent blur-3xl"
+            className="w-[600px] h-[600px] sm:w-[900px] sm:h-[900px] rounded-full"
+            style={{
+              background:
+                "radial-gradient(circle, rgba(74, 16, 29, 0.42) 0%, rgba(38, 9, 15, 0.2) 45%, transparent 72%)",
+            }}
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1.4, opacity: 0.8 }}
             transition={{ duration: 1.5, ease: "easeOut" }}

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 
 interface EnvelopeProps {
   isOpen: boolean;
@@ -17,27 +17,53 @@ export const Envelope: React.FC<EnvelopeProps> = ({
   hintText = "Click to Open",
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
-  // 1. Crisp Wax Seal Fracture Sound
-  const playWaxSnapSound = () => {
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
+
+  const getAudioContext = (): AudioContext | null => {
     try {
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        if (audioCtxRef.current.state === "suspended") {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+        return audioCtxRef.current;
+      }
       const AudioCtx =
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(800, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.08);
-        gain.gain.setValueAtTime(0.2, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.1);
+        audioCtxRef.current = new AudioCtx();
+        return audioCtxRef.current;
       }
+    } catch {
+      // Silent fallback
+    }
+    return null;
+  };
+
+  // 1. Crisp Wax Seal Fracture Sound
+  const playWaxSnapSound = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(800, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(140, ctx.currentTime + 0.08);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
     } catch {
       // Silent fallback
     }
@@ -45,28 +71,24 @@ export const Envelope: React.FC<EnvelopeProps> = ({
 
   // 2. Paper Slide Sound as Letter Glides Out
   const playPaperSlideSound = () => {
+    const ctx = getAudioContext();
+    if (!ctx) return;
     try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const bufferSize = ctx.sampleRate * 0.45;
-        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * 0.03 * (1 - i / bufferSize);
-        }
-        const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
-        const filter = ctx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.setValueAtTime(450, ctx.currentTime);
-        filter.frequency.linearRampToValueAtTime(200, ctx.currentTime + 0.45);
-        noise.connect(filter);
-        filter.connect(ctx.destination);
-        noise.start();
+      const bufferSize = Math.floor(ctx.sampleRate * 0.45);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.03 * (1 - i / bufferSize);
       }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(450, ctx.currentTime);
+      filter.frequency.linearRampToValueAtTime(200, ctx.currentTime + 0.45);
+      noise.connect(filter);
+      filter.connect(ctx.destination);
+      noise.start();
     } catch {
       // Silent fallback
     }
@@ -167,7 +189,6 @@ export const Envelope: React.FC<EnvelopeProps> = ({
                   ? {
                       scale: [1, 1.15, 1.25],
                       opacity: [1, 0.8, 0],
-                      filter: ["blur(0px)", "blur(1px)", "blur(4px)"],
                       transition: { duration: 0.35, ease: "easeOut" },
                     }
                   : { scale: 1, opacity: 1 }

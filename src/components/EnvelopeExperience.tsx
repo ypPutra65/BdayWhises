@@ -76,13 +76,18 @@ export const EnvelopeExperience: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{
               opacity: 0,
-              scale: 1.06,
-              filter: "blur(8px)",
-              transition: { duration: 0.9, ease: [0.4, 0, 0.2, 1] },
+              scale: 1.04,
+              transition: { duration: 0.75, ease: [0.4, 0, 0.2, 1] },
             }}
           >
-            {/* Ambient lighting behind envelope */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[520px] h-[320px] sm:h-[520px] bg-radial from-oxblood/80 via-burgundy/25 to-transparent blur-3xl pointer-events-none rounded-full" />
+            {/* Ambient lighting behind envelope (pure CSS radial gradient) */}
+            <div
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[560px] h-[360px] sm:h-[560px] pointer-events-none rounded-full"
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(38, 9, 15, 0.8) 0%, rgba(74, 16, 29, 0.25) 45%, transparent 72%)",
+              }}
+            />
 
             {/* Editorial Title - Fades gently when envelope opens to allow letter card to take center stage */}
             <motion.div

@@ -54,31 +54,27 @@ body {
   -webkit-backface-visibility: hidden;
 }
 
-/* Organic Realistic Flame animations */
+/* Organic Realistic Flame animations (GPU transform/opacity only) */
 @keyframes flameOrganicFlicker {
   0% {
-    transform: scale(1, 1) rotate(-1.2deg);
+    transform: scale3d(1, 1, 1) rotate(-1.2deg);
     opacity: 0.94;
   }
-  20% {
-    transform: scale(1.06, 0.93) rotate(1.4deg) skewX(0.6deg);
+  25% {
+    transform: scale3d(1.05, 0.94, 1) rotate(1.4deg);
     opacity: 1;
   }
-  40% {
-    transform: scale(0.95, 1.07) rotate(-0.8deg);
+  50% {
+    transform: scale3d(0.96, 1.06, 1) rotate(-0.8deg);
     opacity: 0.92;
   }
-  60% {
-    transform: scale(1.08, 0.92) rotate(1.6deg) skewX(-0.6deg);
+  75% {
+    transform: scale3d(1.06, 0.93, 1) rotate(1.3deg);
     opacity: 1;
   }
-  80% {
-    transform: scale(0.94, 1.05) rotate(-0.6deg);
-    opacity: 0.95;
-  }
   100% {
-    transform: scale(1.03, 0.97) rotate(0.9deg);
-    opacity: 0.98;
+    transform: scale3d(1.02, 0.97, 1) rotate(0.8deg);
+    opacity: 0.97;
   }
 }
 
@@ -178,6 +174,7 @@ body {
   border-top: var(--flap-h) solid #2b1a25;
   transform-origin: top center;
   transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: transform;
   z-index: 4;
 }
 
@@ -198,6 +195,7 @@ body {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
   z-index: 2;
   transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s, box-shadow 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+  will-change: transform;
   transform: translateY(0);
 }
 

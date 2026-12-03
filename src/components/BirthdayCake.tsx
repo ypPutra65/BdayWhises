@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback, memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 import { birthdayData } from "@/data/birthday";
@@ -16,7 +16,7 @@ interface CandleProps {
   tier: 1 | 2 | 3;
 }
 
-const RealisticCandle: React.FC<CandleProps> = ({
+const RealisticCandle = memo<CandleProps>(function RealisticCandle({
   index,
   isBlown,
   extinguishDelay,
@@ -25,7 +25,7 @@ const RealisticCandle: React.FC<CandleProps> = ({
   isTapped,
   onCandleClick,
   tier,
-}) => {
+}) {
   // Unique natural flicker speed and phase per candle
   const flickerDuration = 1.3 + ((index * 3) % 7) * 0.14;
   const flickerDelay = ((index * 0.23) % 1.5).toFixed(2);
@@ -33,15 +33,12 @@ const RealisticCandle: React.FC<CandleProps> = ({
   // Proximity & interactive breeze response
   const totalTilt = isBlown
     ? windTilt * 1.5 + (index % 2 === 0 ? 8 : -8)
-    : windTilt + (isNearCursor ? (windTilt !== 0 ? windTilt * 0.5 : (index % 2 === 0 ? 3 : -3)) : 0);
+    : windTilt +
+      (isNearCursor ? (windTilt !== 0 ? windTilt * 0.5 : index % 2 === 0 ? 3 : -3) : 0);
 
   // Responsive candle heights per tier
   const candleHeight =
-    tier === 1
-      ? "h-6 sm:h-8"
-      : tier === 2
-      ? "h-5 sm:h-7"
-      : "h-5 sm:h-6.5";
+    tier === 1 ? "h-6 sm:h-8" : tier === 2 ? "h-5 sm:h-7" : "h-5 sm:h-6.5";
 
   return (
     <div
@@ -73,7 +70,7 @@ const RealisticCandle: React.FC<CandleProps> = ({
               height="38"
               viewBox="0 0 20 38"
               fill="none"
-              className="opacity-75 blur-[0.6px]"
+              className="opacity-70"
             >
               <path
                 d="M10,36 C13,28 7,22 12,15 C15,9 9,4 12,0"
@@ -86,119 +83,95 @@ const RealisticCandle: React.FC<CandleProps> = ({
         )}
       </AnimatePresence>
 
-      {/* 2. Ambient Warm Halo Glow */}
+      {/* 2. Ambient Warm Halo Glow (soft radial gradient without expensive CSS blur filter) */}
       <div
-        className={`absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full pointer-events-none transition-all duration-300 ${
-          isBlown ? "opacity-0 scale-0" : "opacity-80"
+        className={`absolute -top-4 left-1/2 rounded-full pointer-events-none transition-all duration-300 ${
+          isBlown ? "opacity-0 scale-0" : "opacity-85"
         }`}
         style={{
-          width: `${24 + (isNearCursor ? 12 : 0)}px`,
-          height: `${28 + (isNearCursor ? 12 : 0)}px`,
+          width: `${30 + (isNearCursor ? 10 : 0)}px`,
+          height: `${34 + (isNearCursor ? 10 : 0)}px`,
           background:
-            "radial-gradient(circle, rgba(251,191,36,0.65) 0%, rgba(245,158,11,0.3) 45%, rgba(220,38,38,0.08) 75%, transparent 100%)",
-          filter: "blur(4.5px)",
-          transform: `translate(-50%, -20%) scale(${isTapped ? 1.5 : 1})`,
+            "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(245,158,11,0.24) 42%, rgba(220,38,38,0.06) 72%, transparent 100%)",
+          transform: `translate(-50%, -22%) scale(${isTapped ? 1.45 : 1})`,
         }}
       />
 
-      {/* 3. The Teardrop Realistic Flame */}
+      {/* 3. The Teardrop Realistic Flame (uses shared SVG defs for fast GPU rendering) */}
       <div
-        className="relative origin-bottom transition-all"
+        className="relative origin-bottom"
         style={{
           transform: isBlown
             ? "scale(0) translateY(-10px) rotate(12deg)"
             : `rotate(${totalTilt}deg) scale(${isTapped ? 1.3 : isNearCursor ? 1.15 : 1})`,
           opacity: isBlown ? 0 : 1,
-          filter: isBlown ? "blur(2px)" : "none",
           transition: isBlown
-            ? `transform 0.35s ease-out ${extinguishDelay}s, opacity 0.35s ease-out ${extinguishDelay}s, filter 0.35s ease-out ${extinguishDelay}s`
+            ? `transform 0.35s ease-out ${extinguishDelay}s, opacity 0.35s ease-out ${extinguishDelay}s`
             : "transform 0.16s cubic-bezier(0.2, 0, 0.2, 1)",
         }}
       >
         <div
           className="relative w-3 h-5 sm:w-3.5 sm:h-6 origin-bottom"
           style={{
-            animation: `flameOrganicFlicker ${flickerDuration}s ease-in-out ${flickerDelay}s infinite alternate`,
+            animation: isBlown
+              ? "none"
+              : `flameOrganicFlicker ${flickerDuration}s ease-in-out ${flickerDelay}s infinite alternate`,
+            willChange: isBlown ? "auto" : "transform",
           }}
         >
-          <svg
-            viewBox="0 0 24 40"
-            className="w-full h-full overflow-visible drop-shadow-[0_0_8px_rgba(245,158,11,0.9)]"
-          >
-            <defs>
-              {/* Outer flame gradient: red base -> orange -> amber -> golden yellow tip */}
-              <linearGradient id={`flameGrad-${index}`} x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#dc2626" />
-                <stop offset="22%" stopColor="#ea580c" />
-                <stop offset="50%" stopColor="#f59e0b" />
-                <stop offset="82%" stopColor="#fef08a" />
-                <stop offset="100%" stopColor="#ffffff" />
-              </linearGradient>
-
-              {/* Inner core: incandescent white-hot teardrop */}
-              <linearGradient id={`coreGrad-${index}`} x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#fef08a" stopOpacity="0.85" />
-                <stop offset="60%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#ffffff" />
-              </linearGradient>
-
-              {/* Blue combustion base */}
-              <radialGradient id={`blueBase-${index}`} cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.9" />
-                <stop offset="65%" stopColor="#1d4ed8" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="transparent" />
-              </radialGradient>
-            </defs>
-
+          <svg viewBox="0 0 24 40" className="w-full h-full overflow-visible">
             {/* Outer Teardrop Body */}
             <path
               d="M 12,2 C 14.8,9.5 20.5,18.5 20.5,27 C 20.5,33.5 16.7,37.5 12,37.5 C 7.3,37.5 3.5,33.5 3.5,27 C 3.5,18.5 9.2,9.5 12,2 Z"
-              fill={`url(#flameGrad-${index})`}
+              fill="url(#shared-flame-grad)"
             />
 
             {/* Inner Core Teardrop */}
             <path
               d="M 12,13 C 13.5,17.5 16.5,22 16.5,27.5 C 16.5,32 14.5,34.5 12,34.5 C 9.5,34.5 7.5,32 7.5,27.5 C 7.5,22 10.5,17.5 12,13 Z"
-              fill={`url(#coreGrad-${index})`}
+              fill="url(#shared-core-grad)"
             />
 
             {/* Blue Combustion Base at the Wick */}
-            <ellipse cx="12" cy="35.5" rx="3.8" ry="1.8" fill={`url(#blueBase-${index})`} />
+            <ellipse cx="12" cy="35.5" rx="3.8" ry="1.8" fill="url(#shared-blue-base)" />
           </svg>
         </div>
       </div>
 
       {/* 4. Carbon Wick with Incandescent Ember */}
       <div className="relative flex flex-col items-center">
-        {/* Glowing Ember Point */}
         <div
           className={`w-[2px] h-[2px] rounded-full -mb-[1px] z-10 transition-colors duration-1000 ${
             isBlown
-              ? "bg-[#ff4500] shadow-[0_0_3px_#ff4500] opacity-80"
-              : "bg-[#fff7ed] shadow-[0_0_2px_#f97316] opacity-100"
+              ? "bg-[#ff4500] opacity-80"
+              : "bg-[#fff7ed] opacity-100"
           }`}
           style={{
             transitionDelay: isBlown ? `${extinguishDelay}s` : "0s",
           }}
         />
-        {/* Wick stick */}
         <div className="w-[1.2px] h-1.5 sm:h-2 bg-stone-700" />
       </div>
 
       {/* 5. Candle Stick Body (Taper Wax with subtle gloss highlight) */}
       <div
-        className={`w-1.5 sm:w-2 ${candleHeight} rounded-t-xs shadow-md relative overflow-hidden bg-gradient-to-r from-[#dcd3cb] via-[#f5efe8] to-[#ab988a]`}
+        className={`w-1.5 sm:w-2 ${candleHeight} rounded-t-xs shadow-sm relative overflow-hidden bg-gradient-to-r from-[#dcd3cb] via-[#f5efe8] to-[#ab988a]`}
       >
-        {/* Subtle wax streak highlight */}
         <div className="absolute top-0 left-0 w-0.5 h-full bg-white/40" />
-        {/* Burgundy dipped base accent */}
         <div className="absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-t from-burgundy/80 to-transparent" />
       </div>
 
       {/* 6. Melted Wax Pool at Base */}
-      <div className="w-2.5 sm:w-3.5 h-1 -mt-0.5 rounded-full bg-antique-gold/30 blur-[0.4px]" />
+      <div className="w-2.5 sm:w-3.5 h-1 -mt-0.5 rounded-full bg-antique-gold/30" />
     </div>
   );
+});
+
+const pearlTrimStyle: React.CSSProperties = {
+  backgroundImage:
+    "radial-gradient(circle at 4px 3px, #fff7ed 0%, #B99A80 55%, #3a1d26 95%, transparent 100%)",
+  backgroundSize: "9px 6px",
+  backgroundRepeat: "repeat-x",
 };
 
 export const BirthdayCake: React.FC = () => {
@@ -208,9 +181,41 @@ export const BirthdayCake: React.FC = () => {
   const [hoveredCandleIndex, setHoveredCandleIndex] = useState<number | null>(null);
   const [tappedCandles, setTappedCandles] = useState<Record<number, boolean>>({});
   const cakeContainerRef = useRef<HTMLDivElement>(null);
-  const windTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const windTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastWindUpdateRef = useRef<number>(0);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   const { cake } = birthdayData;
+
+  const getAudioContext = useCallback((): AudioContext | null => {
+    try {
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        if (audioCtxRef.current.state === "suspended") {
+          audioCtxRef.current.resume().catch(() => {});
+        }
+        return audioCtxRef.current;
+      }
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        audioCtxRef.current = new AudioCtx();
+        return audioCtxRef.current;
+      }
+    } catch {
+      // Silent fallback
+    }
+    return null;
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (windTimerRef.current) clearTimeout(windTimerRef.current);
+      if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
 
   // 1. Play Party Popper Audio Effect
   const playPopperAudio = useCallback(() => {
@@ -227,13 +232,9 @@ export const BirthdayCake: React.FC = () => {
       console.warn("Audio element error:", e);
     }
 
-    // High-energy tactile pop impulse via Web Audio API for punchy response
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
+    const ctx = getAudioContext();
+    if (ctx) {
+      try {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "triangle";
@@ -245,23 +246,20 @@ export const BirthdayCake: React.FC = () => {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.2);
+      } catch {
+        // Audio fallback silent
       }
-    } catch {
-      // Audio fallback silent
     }
-  }, []);
+  }, [getAudioContext]);
 
   // 2. Interactive Chime when individual candle is tapped
-  const playCandleChime = (index: number) => {
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
+  const playCandleChime = useCallback(
+    (index: number) => {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      try {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        // Musical harmonic frequencies for playful interaction
         const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
         const freq = notes[index % notes.length];
         osc.type = "sine";
@@ -272,26 +270,34 @@ export const BirthdayCake: React.FC = () => {
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + 0.38);
+      } catch {
+        // Chime fallback silent
       }
-    } catch {
-      // Chime fallback silent
-    }
-  };
+    },
+    [getAudioContext]
+  );
 
-  const handleCandleClick = (index: number) => {
-    if (candlesBlown) return;
-    playCandleChime(index);
-    setTappedCandles((prev) => ({ ...prev, [index]: true }));
-    setTimeout(() => {
-      setTappedCandles((prev) => ({ ...prev, [index]: false }));
-    }, 600);
-  };
+  const handleCandleClick = useCallback(
+    (index: number) => {
+      if (candlesBlown) return;
+      playCandleChime(index);
+      setTappedCandles((prev) => ({ ...prev, [index]: true }));
+      setTimeout(() => {
+        setTappedCandles((prev) => ({ ...prev, [index]: false }));
+      }, 600);
+    },
+    [candlesBlown, playCandleChime]
+  );
 
-  // 3. Pointer move creates realistic wind breeze physics on flames
+  // 3. Throttled pointer breeze physics (ignores touch-scroll jitter on mobile)
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (candlesBlown) return;
+    if (candlesBlown || e.pointerType === "touch") return;
+    const now = performance.now();
+    if (now - lastWindUpdateRef.current < 80) return;
+
     const movementX = e.movementX || 0;
-    if (movementX !== 0) {
+    if (Math.abs(movementX) >= 2) {
+      lastWindUpdateRef.current = now;
       const tilt = Math.max(-14, Math.min(14, movementX * 0.55));
       setWindTilt(tilt);
 
@@ -313,13 +319,10 @@ export const BirthdayCake: React.FC = () => {
     setIsWishing(true);
 
     // Soft gentle breath audio synthesis
-    try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) {
-        const ctx = new AudioCtx();
-        const bufferSize = ctx.sampleRate * 0.75;
+    const ctx = getAudioContext();
+    if (ctx) {
+      try {
+        const bufferSize = Math.floor(ctx.sampleRate * 0.75);
         const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
@@ -335,9 +338,9 @@ export const BirthdayCake: React.FC = () => {
         noise.connect(filter);
         filter.connect(ctx.destination);
         noise.start();
+      } catch {
+        // Silent fallback
       }
-    } catch {
-      // Silent fallback
     }
 
     // Breath tilt effect
@@ -349,61 +352,62 @@ export const BirthdayCake: React.FC = () => {
       setIsWishing(false);
       setWindTilt(0);
 
-      // Play party popper explosion sound effect!
+      // Play party popper explosion sound effect
       playPopperAudio();
 
-      // Luxury-toned confetti sequence
+      const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+      const particleScale = isMobile ? 0.55 : 1;
       const luxuryColors = ["#B99A80", "#EDE4DC", "#781E30", "#4A101D", "#D4AF37", "#FFFFFF"];
 
       // First main burst
       confetti({
-        particleCount: 95,
-        spread: 90,
+        particleCount: Math.round(90 * particleScale),
+        spread: 85,
         origin: { y: 0.65 },
         colors: luxuryColors,
-        ticks: 200,
-        gravity: 0.8,
-        scalar: 1.15,
+        ticks: isMobile ? 150 : 200,
+        gravity: 0.85,
+        scalar: isMobile ? 1 : 1.15,
+        disableForReducedMotion: true,
       });
 
       // Side cannons burst with secondary pop after 320ms
       setTimeout(() => {
         playPopperAudio();
         confetti({
-          particleCount: 55,
+          particleCount: Math.round(50 * particleScale),
           angle: 60,
-          spread: 65,
+          spread: 60,
           origin: { x: 0.15, y: 0.7 },
           colors: luxuryColors,
+          disableForReducedMotion: true,
         });
         confetti({
-          particleCount: 55,
+          particleCount: Math.round(50 * particleScale),
           angle: 120,
-          spread: 65,
+          spread: 60,
           origin: { x: 0.85, y: 0.7 },
           colors: luxuryColors,
+          disableForReducedMotion: true,
         });
       }, 320);
 
       // Gentle golden rain after 700ms
       setTimeout(() => {
         confetti({
-          particleCount: 45,
-          spread: 100,
+          particleCount: Math.round(40 * particleScale),
+          spread: 95,
           origin: { y: 0.4 },
           colors: ["#B99A80", "#D4AF37", "#EDE4DC"],
-          gravity: 0.6,
+          gravity: 0.65,
           scalar: 0.9,
+          disableForReducedMotion: true,
         });
       }, 700);
     }, 750);
   };
 
-  // 22 Candles Distribution across 3 Tiers:
-  // Tier 1 (Top Tier): 5 candles (0..4)
-  // Tier 2 (Middle Tier): 7 candles (5..11)
-  // Tier 3 (Bottom Tier): 10 candles (12..21)
-  // Sum = 5 + 7 + 10 = 22 candles!
+  // 22 Candles Distribution across 3 Tiers: 5 + 7 + 10 = 22
   const tier1Candles = Array.from({ length: 5 });
   const tier2Candles = Array.from({ length: 7 });
   const tier3Candles = Array.from({ length: 10 });
@@ -413,14 +417,43 @@ export const BirthdayCake: React.FC = () => {
       id="birthday-cake"
       className="relative min-h-screen py-24 sm:py-36 px-4 sm:px-6 flex flex-col items-center justify-center text-center z-10 overflow-hidden scroll-mt-12"
     >
+      {/* Shared SVG Gradients for all 22 Candle Flames */}
+      <svg className="absolute w-0 h-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <defs>
+          <linearGradient id="shared-flame-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#dc2626" />
+            <stop offset="22%" stopColor="#ea580c" />
+            <stop offset="50%" stopColor="#f59e0b" />
+            <stop offset="82%" stopColor="#fef08a" />
+            <stop offset="100%" stopColor="#ffffff" />
+          </linearGradient>
+          <linearGradient id="shared-core-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+            <stop offset="0%" stopColor="#fef08a" stopOpacity="0.85" />
+            <stop offset="60%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#ffffff" />
+          </linearGradient>
+          <radialGradient id="shared-blue-base" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.9" />
+            <stop offset="65%" stopColor="#1d4ed8" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="transparent" />
+          </radialGradient>
+        </defs>
+      </svg>
+
       {/* Embedded Audio Element for Party Popper SFX */}
-      <audio id="popper-sfx" preload="auto">
+      <audio id="popper-sfx" preload="metadata">
         <source src="/music/popper.mp3" type="audio/mpeg" />
         <source src="/music/popper.m4a" type="audio/mp4" />
       </audio>
 
-      {/* Ambient background candle glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[580px] h-[340px] sm:h-[580px] bg-radial from-burgundy/40 via-oxblood/15 to-transparent blur-3xl pointer-events-none rounded-full" />
+      {/* Ambient background candle glow (pure CSS radial gradient, zero blur filter) */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[680px] h-[380px] sm:h-[680px] pointer-events-none rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(74, 16, 29, 0.38) 0%, rgba(38, 9, 15, 0.14) 45%, transparent 72%)",
+        }}
+      />
 
       <motion.div
         className="max-w-2xl mx-auto w-full flex flex-col items-center relative z-20"
@@ -450,10 +483,9 @@ export const BirthdayCake: React.FC = () => {
           className="relative mb-14 flex flex-col items-center select-none w-full max-w-[460px]"
         >
           {/* ===================== TIER 1 (TOP TIER) ===================== */}
-          {/* Top Row Candles: 5 Candles */}
           <div className="flex justify-center items-end gap-2.5 sm:gap-4 mb-0.5 z-30">
             {tier1Candles.map((_, i) => {
-              const candleIndex = i; // 0..4
+              const candleIndex = i;
               const extinguishDelay = 0.35 + i * 0.05;
 
               return (
@@ -478,13 +510,18 @@ export const BirthdayCake: React.FC = () => {
           </div>
 
           {/* Tier 1 Cake Body (Top Tier) */}
-          <div className="relative w-[160px] sm:w-[210px] h-[52px] sm:h-[60px] rounded-t-xl shadow-xl flex flex-col items-center justify-center border-x border-antique-gold/25 z-25 overflow-hidden bg-gradient-to-r from-[#12080c] via-[#2a131b] via-[#3d1a27] via-[#2a131b] to-[#12080c]">
-            {/* Glossy top deck glaze highlight */}
+          <div
+            className="relative w-[160px] sm:w-[210px] h-[52px] sm:h-[60px] rounded-t-xl shadow-xl flex flex-col items-center justify-center border-x border-antique-gold/25 z-25 overflow-hidden"
+            style={{
+              background:
+                "linear-gradient(90deg, #12080c 0%, #2a131b 22%, #3d1a27 50%, #2a131b 78%, #12080c 100%)",
+            }}
+          >
             <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/30 via-white/10 to-transparent" />
 
             {/* Scalloped Chocolate Ganache Drip Border */}
             <svg
-              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#1a0b12] fill-current drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]"
+              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#1a0b12] fill-current"
               viewBox="0 0 100 20"
               preserveAspectRatio="none"
             >
@@ -493,32 +530,24 @@ export const BirthdayCake: React.FC = () => {
 
             {/* Embossed Roman Numerals XXII */}
             <div className="relative z-10 flex flex-col items-center mt-1">
-              <span className="font-serif italic text-xs sm:text-sm tracking-[0.3em] text-antique-gold font-medium drop-shadow-sm">
+              <span className="font-serif italic text-xs sm:text-sm tracking-[0.3em] text-antique-gold font-medium">
                 XXII
               </span>
               <div className="w-10 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/50 to-transparent mt-0.5" />
             </div>
 
             {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-4 left-3 w-1.5 h-1 bg-antique-gold/75 rotate-12 rounded-xs shadow-[0_0_3px_#d4af37]" />
-            <div className="absolute bottom-3 right-4 w-1 h-1 bg-antique-gold/80 -rotate-45 rounded-xs shadow-[0_0_3px_#d4af37]" />
+            <div className="absolute top-4 left-3 w-1.5 h-1 bg-antique-gold/75 rotate-12 rounded-xs" />
+            <div className="absolute bottom-3 right-4 w-1 h-1 bg-antique-gold/80 -rotate-45 rounded-xs" />
 
-            {/* Buttercream Pearl Piping (Bottom rim) */}
-            <div className="absolute bottom-0 inset-x-0 h-1.5 flex justify-between px-1">
-              {Array.from({ length: 18 }).map((_, p) => (
-                <div
-                  key={`p1-${p}`}
-                  className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-[#3a1d26] via-antique-gold to-[#fff7ed] shadow-xs"
-                />
-              ))}
-            </div>
+            {/* Buttercream Pearl Piping (single CSS pattern element) */}
+            <div className="absolute bottom-0 inset-x-1 h-1.5" style={pearlTrimStyle} />
           </div>
 
           {/* ===================== TIER 2 (MIDDLE TIER) ===================== */}
-          {/* Middle Row Candles: 7 Candles */}
           <div className="flex justify-center items-end gap-2 sm:gap-3.5 -mt-3.5 mb-0.5 z-20">
             {tier2Candles.map((_, i) => {
-              const candleIndex = 5 + i; // 5..11
+              const candleIndex = 5 + i;
               const extinguishDelay = 0.2 + i * 0.045;
 
               return (
@@ -543,13 +572,18 @@ export const BirthdayCake: React.FC = () => {
           </div>
 
           {/* Tier 2 Cake Body (Middle Tier) */}
-          <div className="relative w-[230px] sm:w-[310px] h-[58px] sm:h-[66px] rounded-t-xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-15 overflow-hidden bg-gradient-to-r from-[#10070b] via-[#241017] via-[#351622] via-[#241017] to-[#10070b]">
-            {/* Glossy top ledge glaze */}
+          <div
+            className="relative w-[230px] sm:w-[310px] h-[58px] sm:h-[66px] rounded-t-xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-15 overflow-hidden"
+            style={{
+              background:
+                "linear-gradient(90deg, #10070b 0%, #241017 22%, #351622 50%, #241017 78%, #10070b 100%)",
+            }}
+          >
             <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/25 via-white/5 to-transparent" />
 
             {/* Scalloped Chocolate Ganache Drip Border */}
             <svg
-              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#16080f] fill-current drop-shadow-[0_2px_3px_rgba(0,0,0,0.6)]"
+              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#16080f] fill-current"
               viewBox="0 0 100 20"
               preserveAspectRatio="none"
             >
@@ -570,25 +604,17 @@ export const BirthdayCake: React.FC = () => {
             </div>
 
             {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-4 right-6 w-1.5 h-1 bg-antique-gold/70 rotate-45 rounded-xs shadow-[0_0_3px_#d4af37]" />
-            <div className="absolute bottom-3.5 left-7 w-1 h-1.5 bg-antique-gold/75 -rotate-12 rounded-xs shadow-[0_0_3px_#d4af37]" />
+            <div className="absolute top-4 right-6 w-1.5 h-1 bg-antique-gold/70 rotate-45 rounded-xs" />
+            <div className="absolute bottom-3.5 left-7 w-1 h-1.5 bg-antique-gold/75 -rotate-12 rounded-xs" />
 
-            {/* Buttercream Pearl Piping (Bottom rim) */}
-            <div className="absolute bottom-0 inset-x-0 h-1.5 flex justify-between px-1.5">
-              {Array.from({ length: 26 }).map((_, p) => (
-                <div
-                  key={`p2-${p}`}
-                  className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-[#3a1d26] via-antique-gold to-[#fff7ed] shadow-xs"
-                />
-              ))}
-            </div>
+            {/* Buttercream Pearl Piping (single CSS pattern element) */}
+            <div className="absolute bottom-0 inset-x-1.5 h-1.5" style={pearlTrimStyle} />
           </div>
 
           {/* ===================== TIER 3 (BOTTOM TIER) ===================== */}
-          {/* Bottom Row Candles: 10 Candles */}
           <div className="flex justify-center items-end gap-1.5 sm:gap-3 -mt-3.5 mb-0.5 z-10">
             {tier3Candles.map((_, i) => {
-              const candleIndex = 12 + i; // 12..21
+              const candleIndex = 12 + i;
               const extinguishDelay = 0.06 + (9 - i) * 0.038;
 
               return (
@@ -613,13 +639,18 @@ export const BirthdayCake: React.FC = () => {
           </div>
 
           {/* Tier 3 Cake Body (Bottom Tier - Foundation) */}
-          <div className="relative w-[300px] sm:w-[410px] h-[66px] sm:h-[76px] rounded-t-2xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-5 overflow-hidden bg-gradient-to-r from-[#0d0509] via-[#1e0d13] via-[#2d121c] via-[#1e0d13] to-[#0d0509]">
-            {/* Glossy top deck ledge */}
+          <div
+            className="relative w-[300px] sm:w-[410px] h-[66px] sm:h-[76px] rounded-t-2xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-5 overflow-hidden"
+            style={{
+              background:
+                "linear-gradient(90deg, #0d0509 0%, #1e0d13 22%, #2d121c 50%, #1e0d13 78%, #0d0509 100%)",
+            }}
+          >
             <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/25 via-white/5 to-transparent" />
 
             {/* Scalloped Chocolate Ganache Drip Border */}
             <svg
-              className="absolute top-0 inset-x-0 w-full h-4 sm:h-5 text-[#13050b] fill-current drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]"
+              className="absolute top-0 inset-x-0 w-full h-4 sm:h-5 text-[#13050b] fill-current"
               viewBox="0 0 100 20"
               preserveAspectRatio="none"
             >
@@ -628,43 +659,56 @@ export const BirthdayCake: React.FC = () => {
 
             {/* Inscription: CHAPTER XXII · BELLA */}
             <div className="relative z-10 flex flex-col items-center mt-1 px-4">
-              <span className="font-sans text-[10px] sm:text-xs tracking-[0.32em] uppercase text-antique-gold/90 font-medium drop-shadow-sm">
+              <span className="font-sans text-[10px] sm:text-xs tracking-[0.32em] uppercase text-antique-gold/90 font-medium">
                 Chapter XXII · Bella
               </span>
               <div className="w-24 sm:w-36 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/45 to-transparent mt-1" />
             </div>
 
             {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-5 left-10 w-1.5 h-1 bg-antique-gold/70 -rotate-12 rounded-xs shadow-[0_0_3px_#d4af37]" />
-            <div className="absolute top-6 right-12 w-2 h-1 bg-antique-gold/75 rotate-45 rounded-xs shadow-[0_0_3px_#d4af37]" />
-            <div className="absolute bottom-4 left-1/4 w-1 h-1 bg-antique-gold/80 rotate-12 rounded-xs shadow-[0_0_3px_#d4af37]" />
+            <div className="absolute top-5 left-10 w-1.5 h-1 bg-antique-gold/70 -rotate-12 rounded-xs" />
+            <div className="absolute top-6 right-12 w-2 h-1 bg-antique-gold/75 rotate-45 rounded-xs" />
+            <div className="absolute bottom-4 left-1/4 w-1 h-1 bg-antique-gold/80 rotate-12 rounded-xs" />
 
-            {/* Double Row of Buttercream Pearl Piping (Bottom rim) */}
-            <div className="absolute bottom-0 inset-x-0 h-2 flex justify-between px-2">
-              {Array.from({ length: 34 }).map((_, p) => (
-                <div
-                  key={`p3-${p}`}
-                  className="w-1.5 h-1.5 rounded-full bg-gradient-to-tr from-[#3a1d26] via-antique-gold to-[#fff7ed] shadow-xs"
-                />
-              ))}
-            </div>
+            {/* Buttercream Pearl Piping (single CSS pattern element) */}
+            <div className="absolute bottom-0 inset-x-2 h-1.5" style={pearlTrimStyle} />
           </div>
 
           {/* ===================== CAKE STAND & PEDESTAL ===================== */}
-          {/* Metallic Antique-Gold Platter with Mirror Reflection */}
-          <div className="relative w-[320px] sm:w-[440px] max-w-[calc(100vw-28px)] h-4 sm:h-5 bg-gradient-to-r from-[#8c6d48] via-[#d4b896] via-[#f7ebd4] via-[#d4b896] to-[#8c6d48] rounded-full shadow-[0_15px_30px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center">
-            {/* Mirror reflection rim */}
+          <div
+            className="relative w-[320px] sm:w-[440px] max-w-[calc(100vw-28px)] h-4 sm:h-5 rounded-full shadow-[0_12px_24px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center"
+            style={{
+              background:
+                "linear-gradient(90deg, #8c6d48 0%, #d4b896 25%, #f7ebd4 50%, #d4b896 75%, #8c6d48 100%)",
+            }}
+          >
             <div className="w-[94%] h-[60%] rounded-full bg-gradient-to-b from-[#1c1216] to-[#0a0508] opacity-90 border-t border-antique-gold/40" />
           </div>
 
-          {/* Fluted Ornate Pedestal Stem */}
-          <div className="w-24 sm:w-36 h-5 sm:h-7 bg-gradient-to-r from-[#20140e] via-[#947659] via-[#d4b896] via-[#947659] to-[#20140e] shadow-lg clip-pedestal border-x border-antique-gold/30" />
+          <div
+            className="w-24 sm:w-36 h-5 sm:h-7 shadow-lg clip-pedestal border-x border-antique-gold/30"
+            style={{
+              background:
+                "linear-gradient(90deg, #20140e 0%, #947659 25%, #d4b896 50%, #947659 75%, #20140e 100%)",
+            }}
+          />
 
-          {/* Stepped Pedestal Base Foot */}
-          <div className="w-36 sm:w-52 h-3.5 sm:h-4 bg-gradient-to-r from-[#170e0a] via-[#8c6d48] via-[#d4b896] via-[#8c6d48] to-[#170e0a] rounded-b-xl shadow-2xl border-t border-antique-gold/50" />
+          <div
+            className="w-36 sm:w-52 h-3.5 sm:h-4 rounded-b-xl shadow-2xl border-t border-antique-gold/50"
+            style={{
+              background:
+                "linear-gradient(90deg, #170e0a 0%, #8c6d48 25%, #d4b896 50%, #8c6d48 75%, #170e0a 100%)",
+            }}
+          />
 
           {/* Table Ambient Floor Drop Shadow */}
-          <div className="w-[280px] sm:w-[460px] h-6 bg-black/80 blur-xl rounded-full -mt-1 pointer-events-none" />
+          <div
+            className="w-[300px] sm:w-[480px] h-7 -mt-1 pointer-events-none"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%)",
+            }}
+          />
         </div>
 
         {/* Action Button & Post-Wish Celebration Section */}
@@ -673,7 +717,7 @@ export const BirthdayCake: React.FC = () => {
             onClick={handleMakeWish}
             disabled={isWishing}
             type="button"
-            className="group relative inline-flex items-center justify-center px-9 sm:px-12 py-4 bg-surface-dark border border-antique-gold/40 text-ivory font-sans text-xs sm:text-sm tracking-[0.3em] uppercase font-medium hover:bg-burgundy hover:border-antique-gold/70 transition-all duration-500 shadow-xl shadow-black/60 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+            className="group relative inline-flex items-center justify-center px-9 sm:px-12 py-4 bg-surface-dark border border-antique-gold/40 text-ivory font-sans text-xs sm:text-sm tracking-[0.3em] uppercase font-medium hover:bg-burgundy hover:border-antique-gold/70 transition-colors duration-300 shadow-xl shadow-black/60 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <span>{isWishing ? "Blowing out..." : cake.buttonText}</span>
           </button>

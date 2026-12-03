@@ -53,7 +53,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ showButton = false }) 
         id="bg-music"
         ref={audioRef}
         loop
-        preload="auto"
+        preload="metadata"
         playsInline
       >
         <source src="/music/birthday.mp3" type="audio/mpeg" />
@@ -67,7 +67,7 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ showButton = false }) 
             onClick={toggleMusic}
             type="button"
             aria-label={isPlaying ? "Mute soundtrack" : "Play soundtrack"}
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-dark/80 backdrop-blur-md border border-antique-gold/25 text-ivory/80 text-xs tracking-wider transition-all duration-300 hover:border-antique-gold/60 hover:text-ivory shadow-lg shadow-black/50 group cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-dark/95 border border-antique-gold/25 text-ivory/80 text-xs tracking-wider transition-colors duration-300 hover:border-antique-gold/60 hover:text-ivory shadow-lg shadow-black/50 group cursor-pointer"
           >
             {isPlaying ? (
               <>

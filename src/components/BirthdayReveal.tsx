@@ -9,13 +9,12 @@ interface BirthdayRevealProps {
 }
 
 const wordRevealVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 24 },
   visible: (delay: number) => ({
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
     transition: {
-      duration: 0.95,
+      duration: 0.9,
       delay,
       ease: [0.22, 1, 0.36, 1],
     },
@@ -25,9 +24,21 @@ const wordRevealVariants: Variants = {
 export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter }) => {
   return (
     <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-10 pt-20 pb-36 sm:py-24 sm:pb-32 z-10 overflow-hidden">
-      {/* Dramatic Dark Red / Burgundy Atmosphere */}
-      <div className="absolute top-[48%] left-[58%] -translate-x-1/2 -translate-y-1/2 w-[460px] sm:w-[760px] md:w-[920px] h-[520px] sm:h-[760px] md:h-[920px] bg-radial from-oxblood/90 via-burgundy/35 to-transparent blur-3xl pointer-events-none rounded-full" />
-      <div className="absolute top-[38%] left-[35%] -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[440px] h-[300px] sm:h-[440px] bg-deep-red/20 blur-3xl pointer-events-none rounded-full" />
+      {/* Dramatic Dark Red / Burgundy Atmosphere (native radial-gradient, zero blur filter) */}
+      <div
+        className="absolute top-[48%] left-[58%] -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[820px] md:w-[980px] h-[560px] sm:h-[820px] md:h-[980px] pointer-events-none rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(38, 9, 15, 0.85) 0%, rgba(74, 16, 29, 0.32) 45%, transparent 72%)",
+        }}
+      />
+      <div
+        className="absolute top-[38%] left-[35%] -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[480px] h-[340px] sm:h-[480px] pointer-events-none rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(120, 30, 48, 0.18) 0%, transparent 70%)",
+        }}
+      />
 
       {/* Centered Editorial Asymmetric Composition Container */}
       <div className="relative z-20 w-full max-w-[420px] sm:max-w-[560px] md:max-w-[680px] lg:max-w-[780px] mx-auto text-left">
@@ -39,7 +50,8 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] block whitespace-nowrap"
+            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory block whitespace-nowrap"
+            style={{ textShadow: "0 4px 20px rgba(0, 0, 0, 0.75)" }}
           >
             Happy
           </motion.span>
@@ -50,7 +62,8 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif italic font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.015em] text-[#A8405A] self-end sm:self-start sm:pl-[20%] md:pl-[22%] -mt-[0.06em] sm:-mt-[0.13em] pr-1 sm:pr-0 drop-shadow-[0_6px_24px_rgba(74,16,29,0.55)] block whitespace-nowrap relative z-10"
+            className="font-serif italic font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.015em] text-[#A8405A] self-end sm:self-start sm:pl-[20%] md:pl-[22%] -mt-[0.06em] sm:-mt-[0.13em] pr-1 sm:pr-0 block whitespace-nowrap relative z-10"
+            style={{ textShadow: "0 6px 24px rgba(74, 16, 29, 0.55)" }}
           >
             Birthday,
           </motion.span>
@@ -61,7 +74,8 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory -mt-[0.04em] sm:-mt-[0.08em] drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] block whitespace-nowrap"
+            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory -mt-[0.04em] sm:-mt-[0.08em] block whitespace-nowrap"
+            style={{ textShadow: "0 6px 28px rgba(0, 0, 0, 0.85)" }}
           >
             Bella.
           </motion.span>
