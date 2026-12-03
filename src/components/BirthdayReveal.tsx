@@ -31,23 +31,11 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
 
       {/* Centered Editorial Asymmetric Composition Container */}
       <div className="relative z-20 w-full max-w-[330px] sm:max-w-[540px] md:max-w-[680px] lg:max-w-[780px] mx-auto text-left">
-        {/* 1. Top Editorial Metadata */}
-        <motion.div
-          custom={0.15}
-          variants={wordRevealVariants}
-          initial="hidden"
-          animate="visible"
-          className="mb-8 sm:mb-10 md:mb-12 flex flex-col gap-1 font-sans text-[10px] sm:text-[11px] md:text-xs tracking-[0.26em] sm:tracking-[0.3em] uppercase text-antique-gold/90 font-normal"
-        >
-          <span>{birthdayData.revealTopLines[0]}</span>
-          <span>{birthdayData.revealTopLines[1]}</span>
-        </motion.div>
-
-        {/* 2. Sculptural Overlapping Serif Display Headline */}
+        {/* 1. Sculptural Overlapping Serif Display Headline */}
         <h1 className="flex flex-col select-none m-0 p-0">
           {/* Line 1: Happy */}
           <motion.span
-            custom={0.35}
+            custom={0.15}
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
@@ -58,7 +46,7 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
 
           {/* Line 2: Birthday, (Italic, muted rose-crimson, offset right & tucked under) */}
           <motion.span
-            custom={0.55}
+            custom={0.35}
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
@@ -69,7 +57,7 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
 
           {/* Line 3: Bella. */}
           <motion.span
-            custom={0.75}
+            custom={0.55}
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
@@ -79,9 +67,9 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
           </motion.span>
         </h1>
 
-        {/* 3. Bottom Editorial Numeral & Motto */}
+        {/* 2. Bottom Editorial Numeral & Motto */}
         <motion.div
-          custom={1.0}
+          custom={0.8}
           variants={wordRevealVariants}
           initial="hidden"
           animate="visible"

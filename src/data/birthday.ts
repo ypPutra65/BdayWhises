@@ -7,7 +7,6 @@ export interface BirthdayData {
   envelopeHint: string;
   revealHeadline: string;
   revealSubline: string;
-  revealTopLines: [string, string];
   revealAge: string;
   revealBottomLines: [string, string];
   letter: {
@@ -35,7 +34,6 @@ export const birthdayData: BirthdayData = {
   envelopeHint: "Click to open",
   revealHeadline: "Happy Birthday, Bella.",
   revealSubline: "Chapter XXII",
-  revealTopLines: ["A NIGHT MADE FOR BELLA", "A NEW CHAPTER BEGINS"],
   revealAge: "22",
   revealBottomLines: [
     "ANOTHER YEAR OF GROWTH",
