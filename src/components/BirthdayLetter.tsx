@@ -20,22 +20,6 @@ export const BirthdayLetter: React.FC = () => {
           {chapter}
         </div>
 
-        {/* Letter Top Masthead */}
-        <motion.div
-          variants={letterParagraphVariant}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-          className="flex items-center justify-between border-b border-antique-gold/15 pb-5 mb-10"
-        >
-          <span className="font-serif italic text-sm sm:text-base text-antique-gold/75">
-            Bella
-          </span>
-          <span className="font-sans text-[10px] sm:text-xs tracking-[0.3em] uppercase text-antique-gold/50">
-            Chapter XXII
-          </span>
-        </motion.div>
-
         {/* Salutation / Headline */}
         <motion.div
           variants={letterParagraphVariant}
