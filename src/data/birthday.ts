@@ -7,6 +7,9 @@ export interface BirthdayData {
   envelopeHint: string;
   revealHeadline: string;
   revealSubline: string;
+  revealTopLines: [string, string];
+  revealAge: string;
+  revealBottomLines: [string, string];
   letter: {
     salutation: string;
     paragraphs: string[];
@@ -30,8 +33,14 @@ export const birthdayData: BirthdayData = {
   subtitle: "A Letter For Your Twenty-Second Chapter",
   waxSealText: "XXII",
   envelopeHint: "Click to open",
-  revealHeadline: "HAPPY BIRTHDAY, BELLA",
+  revealHeadline: "Happy Birthday, Bella.",
   revealSubline: "Chapter XXII",
+  revealTopLines: ["A NIGHT MADE FOR BELLA", "A NEW CHAPTER BEGINS"],
+  revealAge: "22",
+  revealBottomLines: [
+    "ANOTHER YEAR OF GROWTH",
+    "AND BEAUTIFUL POSSIBILITIES"
+  ],
   letter: {
     salutation: "Happy 22nd Birthday, Bella!",
     paragraphs: [
