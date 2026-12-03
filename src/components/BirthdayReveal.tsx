@@ -24,13 +24,13 @@ const wordRevealVariants: Variants = {
 
 export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter }) => {
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-6 sm:px-10 py-24 pb-32 z-10 overflow-hidden">
-      {/* Dramatic Dark Red / Burgundy Atmosphere (offset toward lower-right like editorial cover) */}
-      <div className="absolute top-[55%] left-[60%] -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[680px] md:w-[900px] h-[340px] sm:h-[680px] md:h-[900px] bg-radial from-oxblood/75 via-burgundy/25 to-transparent blur-3xl pointer-events-none rounded-full" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[220px] sm:w-[420px] h-[220px] sm:h-[420px] bg-deep-red/15 blur-3xl pointer-events-none rounded-full" />
+    <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-10 pt-20 pb-36 sm:py-24 sm:pb-32 z-10 overflow-hidden">
+      {/* Dramatic Dark Red / Burgundy Atmosphere */}
+      <div className="absolute top-[48%] left-[58%] -translate-x-1/2 -translate-y-1/2 w-[460px] sm:w-[760px] md:w-[920px] h-[520px] sm:h-[760px] md:h-[920px] bg-radial from-oxblood/90 via-burgundy/35 to-transparent blur-3xl pointer-events-none rounded-full" />
+      <div className="absolute top-[38%] left-[35%] -translate-x-1/2 -translate-y-1/2 w-[280px] sm:w-[440px] h-[300px] sm:h-[440px] bg-deep-red/20 blur-3xl pointer-events-none rounded-full" />
 
       {/* Centered Editorial Asymmetric Composition Container */}
-      <div className="relative z-20 w-full max-w-[330px] sm:max-w-[540px] md:max-w-[680px] lg:max-w-[780px] mx-auto text-left">
+      <div className="relative z-20 w-full max-w-[420px] sm:max-w-[560px] md:max-w-[680px] lg:max-w-[780px] mx-auto text-left">
         {/* 1. Sculptural Overlapping Serif Display Headline */}
         <h1 className="flex flex-col select-none m-0 p-0">
           {/* Line 1: Happy */}
@@ -39,18 +39,18 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif font-normal text-[3.5rem] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.88] tracking-[-0.02em] text-ivory drop-shadow-[0_4px_20px_rgba(0,0,0,0.7)] block whitespace-nowrap"
+            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] block whitespace-nowrap"
           >
             Happy
           </motion.span>
 
-          {/* Line 2: Birthday, (Italic, muted rose-crimson, offset right & tucked under) */}
+          {/* Line 2: Birthday, (Italic, muted rose-crimson, sweeping right across container) */}
           <motion.span
             custom={0.35}
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif italic font-normal text-[3.5rem] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.88] tracking-[-0.015em] text-[#A8405A] pl-[13%] sm:pl-[20%] md:pl-[22%] -mt-[0.11em] sm:-mt-[0.13em] drop-shadow-[0_6px_24px_rgba(74,16,29,0.5)] block whitespace-nowrap relative z-10"
+            className="font-serif italic font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.015em] text-[#A8405A] self-end sm:self-start sm:pl-[20%] md:pl-[22%] -mt-[0.06em] sm:-mt-[0.13em] pr-1 sm:pr-0 drop-shadow-[0_6px_24px_rgba(74,16,29,0.55)] block whitespace-nowrap relative z-10"
           >
             Birthday,
           </motion.span>
@@ -61,37 +61,48 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
             variants={wordRevealVariants}
             initial="hidden"
             animate="visible"
-            className="font-serif font-normal text-[3.5rem] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.88] tracking-[-0.02em] text-ivory -mt-[0.06em] sm:-mt-[0.08em] drop-shadow-[0_6px_28px_rgba(0,0,0,0.8)] block whitespace-nowrap"
+            className="font-serif font-normal text-[clamp(4.35rem,18.5vw,5.75rem)] sm:text-[6.25rem] md:text-[8rem] lg:text-[9.25rem] leading-[0.94] sm:leading-[0.88] tracking-[-0.025em] text-ivory -mt-[0.04em] sm:-mt-[0.08em] drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)] block whitespace-nowrap"
           >
             Bella.
           </motion.span>
         </h1>
 
-        {/* 2. Bottom Editorial Numeral & Motto */}
+        {/* Subtle Editorial Hairline Rule */}
         <motion.div
-          custom={0.8}
+          custom={0.7}
           variants={wordRevealVariants}
           initial="hidden"
           animate="visible"
-          className="mt-10 sm:mt-14 md:mt-16 flex items-center gap-4 sm:gap-5"
+          className="w-20 sm:w-24 h-[1px] bg-gradient-to-r from-antique-gold/55 via-antique-gold/25 to-transparent mt-8 mb-6 sm:mt-11 sm:mb-8"
+        />
+
+        {/* 2. Bottom Editorial Numeral & Motto */}
+        <motion.div
+          custom={0.85}
+          variants={wordRevealVariants}
+          initial="hidden"
+          animate="visible"
+          className="flex items-center gap-4 sm:gap-5"
         >
-          <span className="font-serif font-normal text-[2rem] sm:text-[2.5rem] md:text-[2.75rem] leading-none text-antique-gold tracking-tight select-none">
+          <span className="font-serif font-normal text-[2.5rem] sm:text-[2.6rem] md:text-[2.85rem] leading-none text-antique-gold tracking-tight select-none">
             {birthdayData.revealAge}
           </span>
 
-          <div className="flex flex-col font-sans text-[9.5px] sm:text-[10.5px] md:text-[11px] tracking-[0.24em] sm:tracking-[0.28em] uppercase text-ivory/65 leading-[1.7] font-normal">
+          <div className="w-[1px] h-8 sm:h-9 bg-antique-gold/30 shrink-0" />
+
+          <div className="flex flex-col font-sans text-[10px] sm:text-[10.5px] md:text-[11px] tracking-[0.22em] sm:tracking-[0.28em] uppercase text-ivory/75 leading-[1.8] font-normal">
             <span>{birthdayData.revealBottomLines[0]}</span>
             <span>{birthdayData.revealBottomLines[1]}</span>
           </div>
         </motion.div>
       </div>
 
-      {/* 4. Minimalist Editorial Scroll Indicator */}
+      {/* 3. Minimalist Editorial Scroll Indicator */}
       <motion.div
-        className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 cursor-pointer z-30 group"
+        className="absolute bottom-8 sm:bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer z-30 group"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 0.8 }}
+        transition={{ delay: 1.35, duration: 0.8 }}
         onClick={onScrollToLetter}
         role="button"
         tabIndex={0}
@@ -102,10 +113,10 @@ export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter
           }
         }}
       >
-        <span className="text-[10px] tracking-[0.35em] uppercase text-antique-gold/60 font-sans group-hover:text-antique-gold transition-colors">
+        <span className="text-[10px] tracking-[0.35em] uppercase text-antique-gold/75 font-sans group-hover:text-antique-gold transition-colors">
           Scroll to Read
         </span>
-        <div className="w-[1px] h-8 bg-gradient-to-b from-antique-gold/60 via-antique-gold/30 to-transparent animate-pulse" />
+        <div className="w-[1px] h-11 sm:h-9 bg-gradient-to-b from-antique-gold/70 via-antique-gold/30 to-transparent animate-pulse" />
       </motion.div>
     </section>
   );
