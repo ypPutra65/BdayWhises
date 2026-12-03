@@ -25,10 +25,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Bella — Chapter XXII",
+  title: "Bella, 22nd Birthday",
   description: "A Cinematic Interactive Birthday Experience for Bella's 22nd Birthday",
   openGraph: {
-    title: "Bella — Chapter XXII",
+    title: "Bella, 22nd Birthday",
     description: "A Cinematic Interactive Birthday Experience for Bella's 22nd Birthday",
     type: "website",
     locale: "en_US",
