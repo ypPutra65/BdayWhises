@@ -56,6 +56,6 @@ export const birthdayData: BirthdayData = {
     instructions: "Hold a quiet wish in your heart, and blow out the twenty-two candles.",
     buttonText: "Blow Out the Candles",
     afterWishMessage: "Your wish is carried into this new year",
-    quote: "May all your quiet prayers, unspoken hopes, and sweetest dreams come true in Chapter XXII."
+    quote: "May all the prayers offered in silence, the unspoken hopes, and your most beautiful dreams come true as you turn 22."
   }
 };
