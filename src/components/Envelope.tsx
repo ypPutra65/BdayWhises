@@ -134,9 +134,6 @@ export const Envelope: React.FC<EnvelopeProps> = ({
           >
             {/* Header on letter card */}
             <div className="w-full">
-              <span className="text-[10px] sm:text-xs tracking-[0.35em] text-antique-gold font-sans uppercase font-medium block mb-1">
-                Chapter XXII
-              </span>
               <h3 className="text-base sm:text-lg font-serif italic text-ivory font-light">
                 For Bella
               </h3>

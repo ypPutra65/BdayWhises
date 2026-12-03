@@ -94,14 +94,6 @@ export const EnvelopeExperience: React.FC = () => {
               }}
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
-              <motion.span
-                className="block text-[11px] sm:text-xs font-serif italic tracking-[0.35em] uppercase text-antique-gold/75 mb-3"
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-              >
-                Chapter XXII
-              </motion.span>
               <motion.h1
                 className="font-serif text-2xl sm:text-4xl text-ivory tracking-wider font-light"
                 initial={{ opacity: 0, y: 10 }}
