@@ -7,7 +7,6 @@ import { OpeningAnimation } from "./OpeningAnimation";
 import { BirthdayReveal } from "./BirthdayReveal";
 import { BirthdayLetter } from "./BirthdayLetter";
 import { BirthdayCake } from "./BirthdayCake";
-import { FinalScene } from "./FinalScene";
 import { FloatingParticles } from "./FloatingParticles";
 import { MusicPlayer } from "./MusicPlayer";
 import { birthdayData } from "@/data/birthday";
@@ -113,7 +112,7 @@ export const EnvelopeExperience: React.FC = () => {
             />
           </motion.div>
         ) : (
-          /* SECTION 2-5: GRAND REVEAL, LETTER, CAKE & FINAL WISH */
+          /* SECTION 2-4: GRAND REVEAL, LETTER & CAKE */
           <motion.div
             key="grand-experience"
             className="relative z-10 w-full"
@@ -129,9 +128,6 @@ export const EnvelopeExperience: React.FC = () => {
 
             {/* Phase 4: Interactive Birthday Cake & Wish */}
             <BirthdayCake />
-
-            {/* Phase 5: Final Scene / Footer */}
-            <FinalScene />
           </motion.div>
         )}
       </AnimatePresence>
