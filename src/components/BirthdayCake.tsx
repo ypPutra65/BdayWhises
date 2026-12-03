@@ -13,6 +13,7 @@ interface CandleProps {
   isNearCursor: boolean;
   isTapped: boolean;
   onCandleClick: (index: number) => void;
+  onHoverChange: (index: number | null) => void;
   tier: 1 | 2 | 3;
 }
 
@@ -24,25 +25,25 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
   isNearCursor,
   isTapped,
   onCandleClick,
+  onHoverChange,
   tier,
 }) {
-  // Unique natural flicker speed and phase per candle
   const flickerDuration = 1.3 + ((index * 3) % 7) * 0.14;
   const flickerDelay = ((index * 0.23) % 1.5).toFixed(2);
 
-  // Proximity & interactive breeze response
   const totalTilt = isBlown
     ? windTilt * 1.5 + (index % 2 === 0 ? 8 : -8)
     : windTilt +
       (isNearCursor ? (windTilt !== 0 ? windTilt * 0.5 : index % 2 === 0 ? 3 : -3) : 0);
 
-  // Responsive candle heights per tier
   const candleHeight =
-    tier === 1 ? "h-6 sm:h-8" : tier === 2 ? "h-5 sm:h-7" : "h-5 sm:h-6.5";
+    tier === 1 ? "h-6 sm:h-8" : tier === 2 ? "h-5 sm:h-7" : "h-4.5 sm:h-6";
 
   return (
     <div
       onClick={() => onCandleClick(index)}
+      onMouseEnter={() => onHoverChange(index)}
+      onMouseLeave={() => onHoverChange(null)}
       className="group relative flex flex-col items-center cursor-pointer select-none transition-transform duration-300 hover:scale-105"
       style={{ touchAction: "manipulation" }}
       title="Tap to make candle sparkle"
@@ -65,13 +66,7 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
               ease: "easeOut",
             }}
           >
-            <svg
-              width="20"
-              height="38"
-              viewBox="0 0 20 38"
-              fill="none"
-              className="opacity-70"
-            >
+            <svg width="20" height="38" viewBox="0 0 20 38" fill="none" className="opacity-70">
               <path
                 d="M10,36 C13,28 7,22 12,15 C15,9 9,4 12,0"
                 stroke="rgba(237, 228, 220, 0.45)"
@@ -83,21 +78,21 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
         )}
       </AnimatePresence>
 
-      {/* 2. Ambient Warm Halo Glow (soft radial gradient without expensive CSS blur filter) */}
+      {/* 2. Ambient Warm Halo Glow (soft radial gradient, closest-side, zero blur filter) */}
       <div
         className={`absolute -top-4 left-1/2 rounded-full pointer-events-none transition-all duration-300 ${
           isBlown ? "opacity-0 scale-0" : "opacity-85"
         }`}
         style={{
-          width: `${30 + (isNearCursor ? 10 : 0)}px`,
-          height: `${34 + (isNearCursor ? 10 : 0)}px`,
+          width: `${26 + (isNearCursor ? 10 : 0)}px`,
+          height: `${30 + (isNearCursor ? 10 : 0)}px`,
           background:
-            "radial-gradient(closest-side, rgba(251,191,36,0.55) 0%, rgba(245,158,11,0.24) 45%, rgba(220,38,38,0.05) 75%, rgba(0,0,0,0) 100%)",
+            "radial-gradient(closest-side, rgba(251,191,36,0.52) 0%, rgba(245,158,11,0.22) 45%, rgba(220,38,38,0.05) 75%, rgba(0,0,0,0) 100%)",
           transform: `translate(-50%, -22%) scale(${isTapped ? 1.45 : 1})`,
         }}
       />
 
-      {/* 3. The Teardrop Realistic Flame (uses shared SVG defs for fast GPU rendering) */}
+      {/* 3. The Teardrop Realistic Flame */}
       <div
         className="relative origin-bottom"
         style={{
@@ -111,7 +106,7 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
         }}
       >
         <div
-          className="relative w-3 h-5 sm:w-3.5 sm:h-6 origin-bottom"
+          className="relative w-2.5 h-4.5 sm:w-3.5 sm:h-6 origin-bottom"
           style={{
             animation: isBlown
               ? "none"
@@ -120,19 +115,14 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
           }}
         >
           <svg viewBox="0 0 24 40" className="w-full h-full overflow-visible">
-            {/* Outer Teardrop Body */}
             <path
               d="M 12,2 C 14.8,9.5 20.5,18.5 20.5,27 C 20.5,33.5 16.7,37.5 12,37.5 C 7.3,37.5 3.5,33.5 3.5,27 C 3.5,18.5 9.2,9.5 12,2 Z"
               fill="url(#shared-flame-grad)"
             />
-
-            {/* Inner Core Teardrop */}
             <path
               d="M 12,13 C 13.5,17.5 16.5,22 16.5,27.5 C 16.5,32 14.5,34.5 12,34.5 C 9.5,34.5 7.5,32 7.5,27.5 C 7.5,22 10.5,17.5 12,13 Z"
               fill="url(#shared-core-grad)"
             />
-
-            {/* Blue Combustion Base at the Wick */}
             <ellipse cx="12" cy="35.5" rx="3.8" ry="1.8" fill="url(#shared-blue-base)" />
           </svg>
         </div>
@@ -142,9 +132,7 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
       <div className="relative flex flex-col items-center">
         <div
           className={`w-[2px] h-[2px] rounded-full -mb-[1px] z-10 transition-colors duration-1000 ${
-            isBlown
-              ? "bg-[#ff4500] opacity-80"
-              : "bg-[#fff7ed] opacity-100"
+            isBlown ? "bg-[#ff4500] opacity-80" : "bg-[#fff7ed] opacity-100"
           }`}
           style={{
             transitionDelay: isBlown ? `${extinguishDelay}s` : "0s",
@@ -153,7 +141,7 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
         <div className="w-[1.2px] h-1.5 sm:h-2 bg-stone-700" />
       </div>
 
-      {/* 5. Candle Stick Body (Taper Wax with subtle gloss highlight) */}
+      {/* 5. Candle Stick Body */}
       <div
         className={`w-1.5 sm:w-2 ${candleHeight} rounded-t-xs shadow-sm relative overflow-hidden bg-gradient-to-r from-[#dcd3cb] via-[#f5efe8] to-[#ab988a]`}
       >
@@ -162,17 +150,27 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
       </div>
 
       {/* 6. Melted Wax Pool at Base */}
-      <div className="w-2.5 sm:w-3.5 h-1 -mt-0.5 rounded-full bg-antique-gold/30" />
+      <div className="w-2 sm:w-3 h-1 -mt-0.5 rounded-full bg-antique-gold/35" />
     </div>
   );
 });
 
 const pearlTrimStyle: React.CSSProperties = {
   backgroundImage:
-    "radial-gradient(circle at 4px 3px, #fff7ed 0%, #B99A80 55%, #3a1d26 95%, transparent 100%)",
-  backgroundSize: "9px 6px",
+    "radial-gradient(circle at 4px 3.5px, #fff7ed 0%, #c9ad93 52%, #4a232e 90%, transparent 100%)",
+  backgroundSize: "9px 7px",
   backgroundRepeat: "repeat-x",
 };
+
+const GoldLeafFlake: React.FC<{ className?: string }> = ({ className = "" }) => (
+  <svg
+    viewBox="0 0 16 12"
+    className={`pointer-events-none fill-current text-antique-gold/75 ${className}`}
+    aria-hidden="true"
+  >
+    <path d="M2,7 C1,4 4,1 8,2 C11,3 14,1 15,4 C16,7 12,11 8,10 C5,9 3,10 2,7 Z" />
+  </svg>
+);
 
 export const BirthdayCake: React.FC = () => {
   const [candlesBlown, setCandlesBlown] = useState<boolean>(false);
@@ -217,7 +215,6 @@ export const BirthdayCake: React.FC = () => {
     };
   }, []);
 
-  // 1. Play Party Popper Audio Effect
   const playPopperAudio = useCallback(() => {
     try {
       const popperAudio = document.getElementById("popper-sfx") as HTMLAudioElement | null;
@@ -252,7 +249,6 @@ export const BirthdayCake: React.FC = () => {
     }
   }, [getAudioContext]);
 
-  // 2. Interactive Chime when individual candle is tapped
   const playCandleChime = useCallback(
     (index: number) => {
       const ctx = getAudioContext();
@@ -289,7 +285,6 @@ export const BirthdayCake: React.FC = () => {
     [candlesBlown, playCandleChime]
   );
 
-  // 3. Throttled pointer breeze physics (ignores touch-scroll jitter on mobile)
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (candlesBlown || e.pointerType === "touch") return;
     const now = performance.now();
@@ -313,12 +308,10 @@ export const BirthdayCake: React.FC = () => {
     setHoveredCandleIndex(null);
   };
 
-  // 4. Extinguish & Make a Wish Sequence
   const handleMakeWish = () => {
     if (candlesBlown || isWishing) return;
     setIsWishing(true);
 
-    // Soft gentle breath audio synthesis
     const ctx = getAudioContext();
     if (ctx) {
       try {
@@ -343,23 +336,19 @@ export const BirthdayCake: React.FC = () => {
       }
     }
 
-    // Breath tilt effect
     setWindTilt(12);
 
-    // Cascading extinguish sequence
     setTimeout(() => {
       setCandlesBlown(true);
       setIsWishing(false);
       setWindTilt(0);
 
-      // Play party popper explosion sound effect
       playPopperAudio();
 
       const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
       const particleScale = isMobile ? 0.55 : 1;
       const luxuryColors = ["#B99A80", "#EDE4DC", "#781E30", "#4A101D", "#D4AF37", "#FFFFFF"];
 
-      // First main burst
       confetti({
         particleCount: Math.round(90 * particleScale),
         spread: 85,
@@ -371,7 +360,6 @@ export const BirthdayCake: React.FC = () => {
         disableForReducedMotion: true,
       });
 
-      // Side cannons burst with secondary pop after 320ms
       setTimeout(() => {
         playPopperAudio();
         confetti({
@@ -392,7 +380,6 @@ export const BirthdayCake: React.FC = () => {
         });
       }, 320);
 
-      // Gentle golden rain after 700ms
       setTimeout(() => {
         confetti({
           particleCount: Math.round(40 * particleScale),
@@ -407,10 +394,25 @@ export const BirthdayCake: React.FC = () => {
     }, 750);
   };
 
-  // 22 Candles Distribution across 3 Tiers: 5 + 7 + 10 = 22
-  const tier1Candles = Array.from({ length: 5 });
-  const tier2Candles = Array.from({ length: 7 });
-  const tier3Candles = Array.from({ length: 10 });
+  // 22 Candles placed realistically on exposed cake surfaces (all tiers touch flush):
+  // - Tier 1 Top Deck: 8 candles (0..7)
+  // - Tier 2 Left Ledge: 3 candles (8..10) | Right Ledge: 3 candles (11..13)
+  // - Tier 3 Left Ledge: 4 candles (14..17) | Right Ledge: 4 candles (18..21)
+  // Sum = 8 + 3 + 3 + 4 + 4 = 22 candles
+  const renderCandle = (candleIndex: number, tier: 1 | 2 | 3, extinguishDelay: number) => (
+    <RealisticCandle
+      key={`candle-${candleIndex}`}
+      index={candleIndex}
+      tier={tier}
+      isBlown={candlesBlown}
+      extinguishDelay={extinguishDelay}
+      windTilt={windTilt}
+      isNearCursor={hoveredCandleIndex === candleIndex}
+      isTapped={!!tappedCandles[candleIndex]}
+      onCandleClick={handleCandleClick}
+      onHoverChange={setHoveredCandleIndex}
+    />
+  );
 
   return (
     <section
@@ -446,7 +448,7 @@ export const BirthdayCake: React.FC = () => {
         <source src="/music/popper.m4a" type="audio/mp4" />
       </audio>
 
-      {/* Ambient background candle glow (closest-side seamless radial falloff) */}
+      {/* Ambient background candle glow */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110vw] sm:w-[760px] h-[520px] sm:h-[760px] pointer-events-none"
         style={{
@@ -463,10 +465,7 @@ export const BirthdayCake: React.FC = () => {
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       >
         {/* Title & Instructions */}
-        <div className="mb-10 sm:mb-12">
-          <span className="font-serif italic text-xs sm:text-sm tracking-[0.35em] uppercase text-antique-gold/75 block mb-2.5">
-            Chapter XXII
-          </span>
+        <div className="mb-14 sm:mb-16">
           <h2 className="font-serif text-3xl sm:text-5xl md:text-6xl text-ivory tracking-wide mb-3 font-normal">
             {cake.title}
           </h2>
@@ -475,208 +474,209 @@ export const BirthdayCake: React.FC = () => {
           </p>
         </div>
 
-        {/* 3-TIER REAL LUXURY CAKE WITH 22 INTERACTIVE CANDLES */}
+        {/* REALISTIC SEAMLESSLY STACKED 3-TIER CAKE WITH 22 CANDLES */}
         <div
           ref={cakeContainerRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="relative mb-14 flex flex-col items-center select-none w-full max-w-[460px]"
+          className="relative mb-14 flex flex-col items-center select-none w-full max-w-[460px] pt-10"
         >
-          {/* ===================== TIER 1 (TOP TIER) ===================== */}
-          <div className="flex justify-center items-end gap-2.5 sm:gap-4 mb-0.5 z-30">
-            {tier1Candles.map((_, i) => {
-              const candleIndex = i;
-              const extinguishDelay = 0.35 + i * 0.05;
-
-              return (
-                <div
-                  key={`candle-t1-${i}`}
-                  onMouseEnter={() => setHoveredCandleIndex(candleIndex)}
-                  onMouseLeave={() => setHoveredCandleIndex(null)}
-                >
-                  <RealisticCandle
-                    index={candleIndex}
-                    tier={1}
-                    isBlown={candlesBlown}
-                    extinguishDelay={extinguishDelay}
-                    windTilt={windTilt}
-                    isNearCursor={hoveredCandleIndex === candleIndex}
-                    isTapped={!!tappedCandles[candleIndex]}
-                    onCandleClick={handleCandleClick}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tier 1 Cake Body (Top Tier) */}
-          <div
-            className="relative w-[160px] sm:w-[210px] h-[52px] sm:h-[60px] rounded-t-xl shadow-xl flex flex-col items-center justify-center border-x border-antique-gold/25 z-25 overflow-hidden"
-            style={{
-              background:
-                "linear-gradient(90deg, #12080c 0%, #2a131b 22%, #3d1a27 50%, #2a131b 78%, #12080c 100%)",
-            }}
-          >
-            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/30 via-white/10 to-transparent" />
-
-            {/* Scalloped Chocolate Ganache Drip Border */}
-            <svg
-              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#1a0b12] fill-current"
-              viewBox="0 0 100 20"
-              preserveAspectRatio="none"
-            >
-              <path d="M 0,0 L 100,0 L 100,5 C 95,11 93,17 89,17 C 85,17 83,6 79,5 C 75,5 73,19 69,19 C 65,19 63,7 59,5 C 55,5 53,13 49,13 C 45,13 43,5 39,5 C 35,5 33,20 29,20 C 25,20 23,7 19,5 C 15,5 13,15 9,15 C 5,15 3,5 0,5 Z" />
-            </svg>
-
-            {/* Embossed Roman Numerals XXII */}
-            <div className="relative z-10 flex flex-col items-center mt-1">
-              <span className="font-serif italic text-xs sm:text-sm tracking-[0.3em] text-antique-gold font-medium">
-                XXII
-              </span>
-              <div className="w-10 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/50 to-transparent mt-0.5" />
+          {/* ===================== TIER 1 (TOP TIER + 8 TOP CANDLES) ===================== */}
+          <div className="relative flex flex-col items-center z-30">
+            {/* 8 Candles standing flush on Tier 1 top deck */}
+            <div className="flex justify-center items-end gap-1.5 sm:gap-2.5 -mb-0.5 z-30">
+              {Array.from({ length: 8 }).map((_, i) =>
+                renderCandle(i, 1, 0.32 + i * 0.04)
+              )}
             </div>
 
-            {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-4 left-3 w-1.5 h-1 bg-antique-gold/75 rotate-12 rounded-xs" />
-            <div className="absolute bottom-3 right-4 w-1 h-1 bg-antique-gold/80 -rotate-45 rounded-xs" />
+            {/* Tier 1 Frosting Top Lip */}
+            <div
+              className="w-[144px] sm:w-[196px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#5a2b3b]/70 relative z-10 -mb-1.5"
+              style={{
+                background:
+                  "linear-gradient(90deg, #1d0c13 0%, #3d1b27 32%, #522434 50%, #371824 72%, #1a0a10 100%)",
+              }}
+            />
 
-            {/* Buttercream Pearl Piping (single CSS pattern element) */}
-            <div className="absolute bottom-0 inset-x-1 h-1.5" style={pearlTrimStyle} />
-          </div>
-
-          {/* ===================== TIER 2 (MIDDLE TIER) ===================== */}
-          <div className="flex justify-center items-end gap-2 sm:gap-3.5 -mt-3.5 mb-0.5 z-20">
-            {tier2Candles.map((_, i) => {
-              const candleIndex = 5 + i;
-              const extinguishDelay = 0.2 + i * 0.045;
-
-              return (
-                <div
-                  key={`candle-t2-${i}`}
-                  onMouseEnter={() => setHoveredCandleIndex(candleIndex)}
-                  onMouseLeave={() => setHoveredCandleIndex(null)}
-                >
-                  <RealisticCandle
-                    index={candleIndex}
-                    tier={2}
-                    isBlown={candlesBlown}
-                    extinguishDelay={extinguishDelay}
-                    windTilt={windTilt}
-                    isNearCursor={hoveredCandleIndex === candleIndex}
-                    isTapped={!!tappedCandles[candleIndex]}
-                    onCandleClick={handleCandleClick}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tier 2 Cake Body (Middle Tier) */}
-          <div
-            className="relative w-[230px] sm:w-[310px] h-[58px] sm:h-[66px] rounded-t-xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-15 overflow-hidden"
-            style={{
-              background:
-                "linear-gradient(90deg, #10070b 0%, #241017 22%, #351622 50%, #241017 78%, #10070b 100%)",
-            }}
-          >
-            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/25 via-white/5 to-transparent" />
-
-            {/* Scalloped Chocolate Ganache Drip Border */}
-            <svg
-              className="absolute top-0 inset-x-0 w-full h-3.5 sm:h-4 text-[#16080f] fill-current"
-              viewBox="0 0 100 20"
-              preserveAspectRatio="none"
+            {/* Tier 1 Cake Body (clean, realistic dark velvet ganache, zero text) */}
+            <div
+              className="relative w-[148px] sm:w-[200px] h-[64px] sm:h-[78px] shadow-[0_8px_18px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center border-x border-antique-gold/20 overflow-hidden rounded-b-[4px]"
+              style={{
+                background:
+                  "linear-gradient(90deg, #10060a 0%, #261018 18%, #3c1926 36%, #2c121b 65%, #16090e 86%, #0d0508 100%)",
+              }}
             >
-              <path d="M 0,0 L 100,0 L 100,5 C 96,12 94,18 90,18 C 86,18 84,6 80,5 C 76,5 74,18 70,18 C 66,18 64,6 60,5 C 56,5 54,14 50,14 C 46,14 44,6 40,5 C 36,5 34,19 30,19 C 26,19 24,6 20,5 C 16,5 14,15 10,15 C 6,15 4,5 0,5 Z" />
-            </svg>
+              {/* Soft vertical cylindrical lighting shade */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 30%, rgba(0,0,0,0.38) 100%)",
+                }}
+              />
 
-            {/* Elegant Filigree Ribbon with Diamond Accent */}
-            <div className="relative z-10 flex items-center gap-2 mt-1 px-4">
-              <div className="w-8 sm:w-14 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/40 to-antique-gold/70" />
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rotate-45 border border-antique-gold/80 bg-antique-gold/30" />
-                <span className="font-serif italic text-[11px] sm:text-xs tracking-[0.28em] uppercase text-antique-gold/90 font-medium">
-                  Bella
-                </span>
-                <span className="w-1.5 h-1.5 rotate-45 border border-antique-gold/80 bg-antique-gold/30" />
-              </div>
-              <div className="w-8 sm:w-14 h-[1px] bg-gradient-to-l from-transparent via-antique-gold/40 to-antique-gold/70" />
+              {/* Glossy Dark Chocolate Ganache Drips */}
+              <svg
+                className="absolute top-0 inset-x-0 w-full h-5 sm:h-6 text-[#17090f] fill-current"
+                viewBox="0 0 100 26"
+                preserveAspectRatio="none"
+              >
+                <path d="M 0,0 L 100,0 L 100,6 C 95,12 93,20 89,20 C 85,20 83,8 79,7 C 75,7 73,23 69,23 C 65,23 63,8 59,7 C 55,7 53,16 49,16 C 45,16 43,7 39,7 C 35,7 33,24 29,24 C 25,24 23,8 19,7 C 15,7 13,18 9,18 C 5,18 3,7 0,6 Z" />
+              </svg>
+
+              {/* Delicate Gold Leaf Flake */}
+              <GoldLeafFlake className="absolute top-7 left-5 w-2.5 h-2 rotate-12 opacity-75" />
+              <GoldLeafFlake className="absolute bottom-4 right-5 w-2 h-1.5 -rotate-45 opacity-70" />
+
+              {/* Buttercream Pearl Rim resting on Tier 2 */}
+              <div className="absolute bottom-0 inset-x-0.5 h-[7px]" style={pearlTrimStyle} />
+            </div>
+          </div>
+
+          {/* ===================== TIER 2 (MIDDLE TIER + 6 SHOULDER CANDLES) ===================== */}
+          <div className="relative flex flex-col items-center z-20 -mt-[2px]">
+            {/* Tier 2 Left Ledge Candles (3) sitting directly on Tier 2 frosting rim */}
+            <div className="absolute bottom-full left-1 sm:left-2.5 flex items-end gap-1.5 sm:gap-2 -mb-1 z-30">
+              {Array.from({ length: 3 }).map((_, i) =>
+                renderCandle(8 + i, 2, 0.22 + i * 0.04)
+              )}
             </div>
 
-            {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-4 right-6 w-1.5 h-1 bg-antique-gold/70 rotate-45 rounded-xs" />
-            <div className="absolute bottom-3.5 left-7 w-1 h-1.5 bg-antique-gold/75 -rotate-12 rounded-xs" />
-
-            {/* Buttercream Pearl Piping (single CSS pattern element) */}
-            <div className="absolute bottom-0 inset-x-1.5 h-1.5" style={pearlTrimStyle} />
-          </div>
-
-          {/* ===================== TIER 3 (BOTTOM TIER) ===================== */}
-          <div className="flex justify-center items-end gap-1.5 sm:gap-3 -mt-3.5 mb-0.5 z-10">
-            {tier3Candles.map((_, i) => {
-              const candleIndex = 12 + i;
-              const extinguishDelay = 0.06 + (9 - i) * 0.038;
-
-              return (
-                <div
-                  key={`candle-t3-${i}`}
-                  onMouseEnter={() => setHoveredCandleIndex(candleIndex)}
-                  onMouseLeave={() => setHoveredCandleIndex(null)}
-                >
-                  <RealisticCandle
-                    index={candleIndex}
-                    tier={3}
-                    isBlown={candlesBlown}
-                    extinguishDelay={extinguishDelay}
-                    windTilt={windTilt}
-                    isNearCursor={hoveredCandleIndex === candleIndex}
-                    isTapped={!!tappedCandles[candleIndex]}
-                    onCandleClick={handleCandleClick}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tier 3 Cake Body (Bottom Tier - Foundation) */}
-          <div
-            className="relative w-[300px] sm:w-[410px] h-[66px] sm:h-[76px] rounded-t-2xl shadow-2xl flex flex-col items-center justify-center border-x border-antique-gold/20 z-5 overflow-hidden"
-            style={{
-              background:
-                "linear-gradient(90deg, #0d0509 0%, #1e0d13 22%, #2d121c 50%, #1e0d13 78%, #0d0509 100%)",
-            }}
-          >
-            <div className="absolute top-0 inset-x-0 h-2 bg-gradient-to-b from-antique-gold/25 via-white/5 to-transparent" />
-
-            {/* Scalloped Chocolate Ganache Drip Border */}
-            <svg
-              className="absolute top-0 inset-x-0 w-full h-4 sm:h-5 text-[#13050b] fill-current"
-              viewBox="0 0 100 20"
-              preserveAspectRatio="none"
-            >
-              <path d="M 0,0 L 100,0 L 100,5 C 97,11 95,17 92,17 C 89,17 87,6 84,5 C 81,5 79,18 76,18 C 73,18 71,6 68,5 C 65,5 63,14 60,14 C 57,14 55,6 52,5 C 49,5 47,19 44,19 C 41,19 39,6 36,5 C 33,5 31,15 28,15 C 25,15 23,6 20,5 C 17,5 15,18 12,18 C 9,18 7,6 4,5 C 2,5 1,5 0,5 Z" />
-            </svg>
-
-            {/* Inscription: CHAPTER XXII · BELLA */}
-            <div className="relative z-10 flex flex-col items-center mt-1 px-4">
-              <span className="font-sans text-[10px] sm:text-xs tracking-[0.32em] uppercase text-antique-gold/90 font-medium">
-                Chapter XXII · Bella
-              </span>
-              <div className="w-24 sm:w-36 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/45 to-transparent mt-1" />
+            {/* Tier 2 Right Ledge Candles (3) sitting directly on Tier 2 frosting rim */}
+            <div className="absolute bottom-full right-1 sm:right-2.5 flex items-end gap-1.5 sm:gap-2 -mb-1 z-30">
+              {Array.from({ length: 3 }).map((_, i) =>
+                renderCandle(11 + i, 2, 0.22 + (2 - i) * 0.04)
+              )}
             </div>
 
-            {/* Edible Gold Leaf Flecks */}
-            <div className="absolute top-5 left-10 w-1.5 h-1 bg-antique-gold/70 -rotate-12 rounded-xs" />
-            <div className="absolute top-6 right-12 w-2 h-1 bg-antique-gold/75 rotate-45 rounded-xs" />
-            <div className="absolute bottom-4 left-1/4 w-1 h-1 bg-antique-gold/80 rotate-12 rounded-xs" />
+            {/* Tier 2 Frosting Top Lip */}
+            <div
+              className="w-[232px] sm:w-[314px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#522434]/65 relative z-10 -mb-1.5"
+              style={{
+                background:
+                  "linear-gradient(90deg, #18090f 0%, #341621 32%, #481f2e 50%, #30141e 72%, #15080d 100%)",
+              }}
+            >
+              {/* Realistic Contact Shadow under Tier 1 */}
+              <div
+                className="mx-auto w-[156px] sm:w-[210px] h-full"
+                style={{
+                  background:
+                    "radial-gradient(closest-side, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%)",
+                }}
+              />
+            </div>
 
-            {/* Buttercream Pearl Piping (single CSS pattern element) */}
-            <div className="absolute bottom-0 inset-x-2 h-1.5" style={pearlTrimStyle} />
+            {/* Tier 2 Cake Body */}
+            <div
+              className="relative w-[236px] sm:w-[320px] h-[72px] sm:h-[88px] shadow-[0_10px_22px_rgba(0,0,0,0.7)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[4px]"
+              style={{
+                background:
+                  "linear-gradient(90deg, #0d0508 0%, #210d14 18%, #361622 36%, #261018 65%, #13070c 86%, #0b0407 100%)",
+              }}
+            >
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(0,0,0,0.22) 0%, transparent 28%, rgba(0,0,0,0.4) 100%)",
+                }}
+              />
+
+              {/* Glossy Dark Chocolate Ganache Drips */}
+              <svg
+                className="absolute top-0 inset-x-0 w-full h-5 sm:h-6 text-[#14070d] fill-current"
+                viewBox="0 0 100 26"
+                preserveAspectRatio="none"
+              >
+                <path d="M 0,0 L 100,0 L 100,6 C 96,14 94,21 90,21 C 86,21 84,8 80,7 C 76,7 74,22 70,22 C 66,22 64,8 60,7 C 56,7 54,17 50,17 C 46,17 44,8 40,7 C 36,7 34,23 30,23 C 26,23 24,8 20,7 C 16,7 14,18 10,18 C 6,18 4,7 0,6 Z" />
+              </svg>
+
+              {/* Subtle Gold Ribbon Band Accent (purely ornamental, zero text) */}
+              <div className="relative z-10 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-antique-gold/25 to-transparent mt-2" />
+
+              {/* Delicate Gold Leaf Flakes */}
+              <GoldLeafFlake className="absolute top-8 right-7 w-2.5 h-2 rotate-45 opacity-70" />
+              <GoldLeafFlake className="absolute bottom-5 left-8 w-2 h-1.5 -rotate-12 opacity-75" />
+
+              {/* Buttercream Pearl Rim resting on Tier 3 */}
+              <div className="absolute bottom-0 inset-x-0.5 h-[7px]" style={pearlTrimStyle} />
+            </div>
+          </div>
+
+          {/* ===================== TIER 3 (BOTTOM TIER + 8 SHOULDER CANDLES) ===================== */}
+          <div className="relative flex flex-col items-center z-10 -mt-[2px]">
+            {/* Tier 3 Left Ledge Candles (4) sitting directly on Tier 3 frosting rim */}
+            <div className="absolute bottom-full left-0.5 sm:left-2 flex items-end gap-[3px] sm:gap-1.5 -mb-1 z-20">
+              {Array.from({ length: 4 }).map((_, i) =>
+                renderCandle(14 + i, 3, 0.08 + i * 0.035)
+              )}
+            </div>
+
+            {/* Tier 3 Right Ledge Candles (4) sitting directly on Tier 3 frosting rim */}
+            <div className="absolute bottom-full right-0.5 sm:right-2 flex items-end gap-[3px] sm:gap-1.5 -mb-1 z-20">
+              {Array.from({ length: 4 }).map((_, i) =>
+                renderCandle(18 + i, 3, 0.08 + (3 - i) * 0.035)
+              )}
+            </div>
+
+            {/* Tier 3 Frosting Top Lip */}
+            <div
+              className="w-[322px] sm:w-[434px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#4b2030]/60 relative z-10 -mb-1.5"
+              style={{
+                background:
+                  "linear-gradient(90deg, #13060c 0%, #2c111b 32%, #3e1927 50%, #281018 72%, #11060a 100%)",
+              }}
+            >
+              {/* Realistic Contact Shadow under Tier 2 */}
+              <div
+                className="mx-auto w-[244px] sm:w-[330px] h-full"
+                style={{
+                  background:
+                    "radial-gradient(closest-side, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 100%)",
+                }}
+              />
+            </div>
+
+            {/* Tier 3 Cake Body */}
+            <div
+              className="relative w-[328px] sm:w-[440px] h-[80px] sm:h-[98px] shadow-[0_14px_28px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[6px]"
+              style={{
+                background:
+                  "linear-gradient(90deg, #0b0407 0%, #1c0b11 18%, #2e121c 36%, #200d14 65%, #11060a 86%, #090305 100%)",
+              }}
+            >
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(0,0,0,0.24) 0%, transparent 25%, rgba(0,0,0,0.45) 100%)",
+                }}
+              />
+
+              {/* Glossy Dark Chocolate Ganache Drips */}
+              <svg
+                className="absolute top-0 inset-x-0 w-full h-5 sm:h-6 text-[#11050a] fill-current"
+                viewBox="0 0 100 26"
+                preserveAspectRatio="none"
+              >
+                <path d="M 0,0 L 100,0 L 100,6 C 97,13 95,21 92,21 C 89,21 87,8 84,7 C 81,7 79,22 76,22 C 73,22 71,8 68,7 C 65,7 63,17 60,17 C 57,17 55,8 52,7 C 49,7 47,23 44,23 C 41,23 39,8 36,7 C 33,7 31,18 28,18 C 25,18 23,8 20,7 C 17,7 15,21 12,21 C 9,21 7,8 4,7 C 2,7 1,7 0,6 Z" />
+              </svg>
+
+              {/* Subtle Gold Leaf Flakes */}
+              <GoldLeafFlake className="absolute top-8 left-12 w-2.5 h-2 -rotate-12 opacity-70" />
+              <GoldLeafFlake className="absolute top-9 right-14 w-3 h-2 rotate-45 opacity-70" />
+              <GoldLeafFlake className="absolute bottom-5 left-1/3 w-2 h-1.5 rotate-12 opacity-75" />
+
+              {/* Buttercream Pearl Rim resting on Platter */}
+              <div className="absolute bottom-0 inset-x-1 h-[7px]" style={pearlTrimStyle} />
+            </div>
           </div>
 
           {/* ===================== CAKE STAND & PEDESTAL ===================== */}
           <div
-            className="relative w-[320px] sm:w-[440px] max-w-[calc(100vw-28px)] h-4 sm:h-5 rounded-full shadow-[0_12px_24px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center"
+            className="relative w-[350px] sm:w-[470px] max-w-[calc(100vw-24px)] h-4 sm:h-5 rounded-full shadow-[0_12px_24px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center -mt-[2px] z-20"
             style={{
               background:
                 "linear-gradient(90deg, #8c6d48 0%, #d4b896 25%, #f7ebd4 50%, #d4b896 75%, #8c6d48 100%)",
