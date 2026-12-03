@@ -23,20 +23,20 @@ const wordRevealVariants: Variants = {
 
 export const BirthdayReveal: React.FC<BirthdayRevealProps> = ({ onScrollToLetter }) => {
   return (
-    <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-10 pt-20 pb-36 sm:py-24 sm:pb-32 z-10 overflow-hidden">
-      {/* Dramatic Dark Red / Burgundy Atmosphere (native radial-gradient, zero blur filter) */}
+    <section className="relative min-h-[100dvh] flex flex-col items-center justify-center px-6 sm:px-10 pt-20 pb-36 sm:py-24 sm:pb-32 z-10">
+      {/* Dramatic Dark Red / Burgundy Atmosphere (closest-side cubic falloff, seamless with no clipping) */}
       <div
-        className="absolute top-[48%] left-[58%] -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[820px] md:w-[980px] h-[560px] sm:h-[820px] md:h-[980px] pointer-events-none rounded-full"
+        className="absolute top-[46%] left-[55%] -translate-x-1/2 -translate-y-1/2 w-[115vw] sm:w-[820px] md:w-[980px] h-[640px] sm:h-[820px] md:h-[980px] pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle, rgba(38, 9, 15, 0.85) 0%, rgba(74, 16, 29, 0.32) 45%, transparent 72%)",
+            "radial-gradient(closest-side, rgba(74, 16, 29, 0.42) 0%, rgba(56, 12, 22, 0.26) 34%, rgba(38, 9, 15, 0.12) 62%, rgba(24, 6, 10, 0.03) 84%, rgba(9, 8, 9, 0) 100%)",
         }}
       />
       <div
-        className="absolute top-[38%] left-[35%] -translate-x-1/2 -translate-y-1/2 w-[320px] sm:w-[480px] h-[340px] sm:h-[480px] pointer-events-none rounded-full"
+        className="absolute top-[38%] left-[38%] -translate-x-1/2 -translate-y-1/2 w-[85vw] sm:w-[520px] h-[420px] sm:h-[520px] pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle, rgba(120, 30, 48, 0.18) 0%, transparent 70%)",
+            "radial-gradient(closest-side, rgba(120, 30, 48, 0.18) 0%, rgba(74, 16, 29, 0.08) 48%, rgba(9, 8, 9, 0) 100%)",
         }}
       />
 

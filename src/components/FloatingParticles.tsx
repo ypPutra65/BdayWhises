@@ -198,7 +198,7 @@ export const FloatingParticles: React.FC<FloatingParticlesProps> = ({ count = 75
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle at center, rgba(69, 26, 3, 0.16) 0%, transparent 55%, rgba(0, 0, 0, 0.55) 100%)",
+            "radial-gradient(circle at center, rgba(69, 26, 3, 0.14) 0%, rgba(69, 26, 3, 0) 58%, rgba(0, 0, 0, 0.48) 100%)",
         }}
       />
 

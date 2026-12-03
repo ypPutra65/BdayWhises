@@ -56,7 +56,7 @@ export const EnvelopeExperience: React.FC = () => {
   };
 
   return (
-    <main className="relative min-h-screen bg-obsidian text-ivory overflow-hidden">
+    <main className="relative min-h-screen bg-obsidian text-ivory overflow-x-clip">
       {/* Floating warm golden glowing embers & bokeh lights */}
       <FloatingParticles count={85} />
 
@@ -80,12 +80,12 @@ export const EnvelopeExperience: React.FC = () => {
               transition: { duration: 0.75, ease: [0.4, 0, 0.2, 1] },
             }}
           >
-            {/* Ambient lighting behind envelope (pure CSS radial gradient) */}
+            {/* Ambient lighting behind envelope (closest-side seamless radial gradient) */}
             <div
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[560px] h-[360px] sm:h-[560px] pointer-events-none rounded-full"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[105vw] sm:w-[680px] h-[460px] sm:h-[680px] pointer-events-none"
               style={{
                 background:
-                  "radial-gradient(circle, rgba(38, 9, 15, 0.8) 0%, rgba(74, 16, 29, 0.25) 45%, transparent 72%)",
+                  "radial-gradient(closest-side, rgba(74, 16, 29, 0.42) 0%, rgba(38, 9, 15, 0.18) 48%, rgba(9, 8, 9, 0) 100%)",
               }}
             />
 

@@ -13,6 +13,15 @@ export const BirthdayLetter: React.FC = () => {
       id="birthday-letter"
       className="relative min-h-screen py-24 sm:py-36 px-4 sm:px-6 flex items-center justify-center z-10 scroll-mt-12"
     >
+      {/* Subtle seamless ambient glow behind the letter card */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110vw] sm:w-[780px] h-[640px] sm:h-[780px] pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(74, 16, 29, 0.22) 0%, rgba(38, 9, 15, 0.1) 48%, rgba(9, 8, 9, 0) 100%)",
+        }}
+      />
+
       {/* Editorial Letter Card (avoid backdrop-blur over animated canvas on mobile for 60fps scroll) */}
       <div className="relative w-full max-w-2xl bg-gradient-to-b from-[#181216]/[0.97] to-[#110d0f]/[0.99] border border-antique-gold/20 rounded-xl p-7 sm:p-14 md:p-18 shadow-2xl shadow-black/90 overflow-hidden">
         {/* Soft Background Monogram */}

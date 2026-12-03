@@ -92,7 +92,7 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
           width: `${30 + (isNearCursor ? 10 : 0)}px`,
           height: `${34 + (isNearCursor ? 10 : 0)}px`,
           background:
-            "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(245,158,11,0.24) 42%, rgba(220,38,38,0.06) 72%, transparent 100%)",
+            "radial-gradient(closest-side, rgba(251,191,36,0.55) 0%, rgba(245,158,11,0.24) 45%, rgba(220,38,38,0.05) 75%, rgba(0,0,0,0) 100%)",
           transform: `translate(-50%, -22%) scale(${isTapped ? 1.45 : 1})`,
         }}
       />
@@ -415,7 +415,7 @@ export const BirthdayCake: React.FC = () => {
   return (
     <section
       id="birthday-cake"
-      className="relative min-h-screen py-24 sm:py-36 px-4 sm:px-6 flex flex-col items-center justify-center text-center z-10 overflow-hidden scroll-mt-12"
+      className="relative min-h-screen py-24 sm:py-36 px-4 sm:px-6 flex flex-col items-center justify-center text-center z-10 scroll-mt-12"
     >
       {/* Shared SVG Gradients for all 22 Candle Flames */}
       <svg className="absolute w-0 h-0 overflow-hidden pointer-events-none" aria-hidden="true">
@@ -446,12 +446,12 @@ export const BirthdayCake: React.FC = () => {
         <source src="/music/popper.m4a" type="audio/mp4" />
       </audio>
 
-      {/* Ambient background candle glow (pure CSS radial gradient, zero blur filter) */}
+      {/* Ambient background candle glow (closest-side seamless radial falloff) */}
       <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] sm:w-[680px] h-[380px] sm:h-[680px] pointer-events-none rounded-full"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[110vw] sm:w-[760px] h-[520px] sm:h-[760px] pointer-events-none"
         style={{
           background:
-            "radial-gradient(circle, rgba(74, 16, 29, 0.38) 0%, rgba(38, 9, 15, 0.14) 45%, transparent 72%)",
+            "radial-gradient(closest-side, rgba(74, 16, 29, 0.34) 0%, rgba(38, 9, 15, 0.14) 48%, rgba(9, 8, 9, 0) 100%)",
         }}
       />
 
@@ -706,7 +706,7 @@ export const BirthdayCake: React.FC = () => {
             className="w-[300px] sm:w-[480px] h-7 -mt-1 pointer-events-none"
             style={{
               background:
-                "radial-gradient(ellipse at center, rgba(0,0,0,0.85) 0%, transparent 72%)",
+                "radial-gradient(closest-side, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0) 100%)",
             }}
           />
         </div>
