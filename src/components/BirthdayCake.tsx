@@ -37,14 +37,14 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
       (isNearCursor ? (windTilt !== 0 ? windTilt * 0.5 : index % 2 === 0 ? 3 : -3) : 0);
 
   const candleHeight =
-    tier === 1 ? "h-6 sm:h-8" : tier === 2 ? "h-5 sm:h-7" : "h-4.5 sm:h-6";
+    tier === 1 ? "h-6 sm:h-8" : tier === 2 ? "h-5 sm:h-7" : "h-5 sm:h-7";
 
   return (
     <div
       onClick={() => onCandleClick(index)}
       onMouseEnter={() => onHoverChange(index)}
       onMouseLeave={() => onHoverChange(null)}
-      className="group relative flex flex-col items-center cursor-pointer select-none transition-transform duration-300 hover:scale-105"
+      className="group relative flex flex-col items-center w-[9px] sm:w-[13px] shrink-0 cursor-pointer select-none transition-transform duration-300 hover:scale-105"
       style={{ touchAction: "manipulation" }}
       title="Tap to make candle sparkle"
     >
@@ -143,14 +143,14 @@ const RealisticCandle = memo<CandleProps>(function RealisticCandle({
 
       {/* 5. Candle Stick Body */}
       <div
-        className={`w-1.5 sm:w-2 ${candleHeight} rounded-t-xs shadow-sm relative overflow-hidden bg-gradient-to-r from-[#dcd3cb] via-[#f5efe8] to-[#ab988a]`}
+        className={`w-[5px] sm:w-[7px] ${candleHeight} rounded-t-xs shadow-sm relative overflow-hidden bg-gradient-to-r from-[#dcd3cb] via-[#f5efe8] to-[#ab988a]`}
       >
         <div className="absolute top-0 left-0 w-0.5 h-full bg-white/40" />
         <div className="absolute bottom-0 inset-x-0 h-1.5 bg-gradient-to-t from-burgundy/80 to-transparent" />
       </div>
 
       {/* 6. Melted Wax Pool at Base */}
-      <div className="w-2 sm:w-3 h-1 -mt-0.5 rounded-full bg-antique-gold/35" />
+      <div className="w-[8px] sm:w-[11px] h-1 -mt-0.5 rounded-full bg-antique-gold/35" />
     </div>
   );
 });
@@ -394,11 +394,11 @@ export const BirthdayCake: React.FC = () => {
     }, 750);
   };
 
-  // 22 Candles placed realistically on exposed cake surfaces (all tiers touch flush):
-  // - Tier 1 Top Deck: 8 candles (0..7)
-  // - Tier 2 Left Ledge: 3 candles (8..10) | Right Ledge: 3 candles (11..13)
-  // - Tier 3 Left Ledge: 4 candles (14..17) | Right Ledge: 4 candles (18..21)
-  // Sum = 8 + 3 + 3 + 4 + 4 = 22 candles
+  // 22 Candles placed symmetrically on exposed cake surfaces (all 22 100% unclipped):
+  // - Tier 1 Top Deck: 10 candles (0..9)
+  // - Tier 2 Left Ledge: 3 candles (10..12) | Right Ledge: 3 candles (13..15)
+  // - Tier 3 Left Ledge: 3 candles (16..18) | Right Ledge: 3 candles (19..21)
+  // Sum = 10 + 3 + 3 + 3 + 3 = 22 candles
   const renderCandle = (candleIndex: number, tier: 1 | 2 | 3, extinguishDelay: number) => (
     <RealisticCandle
       key={`candle-${candleIndex}`}
@@ -479,20 +479,20 @@ export const BirthdayCake: React.FC = () => {
           ref={cakeContainerRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
-          className="relative mb-14 flex flex-col items-center select-none w-full max-w-[460px] pt-10"
+          className="relative mb-14 flex flex-col items-center select-none w-full max-w-[500px] pt-10"
         >
-          {/* ===================== TIER 1 (TOP TIER + 8 TOP CANDLES) ===================== */}
+          {/* ===================== TIER 1 (TOP TIER + 10 TOP CANDLES) ===================== */}
           <div className="relative flex flex-col items-center z-30">
-            {/* 8 Candles standing flush on Tier 1 top deck */}
-            <div className="flex justify-center items-end gap-1.5 sm:gap-2.5 -mb-0.5 z-30">
-              {Array.from({ length: 8 }).map((_, i) =>
-                renderCandle(i, 1, 0.32 + i * 0.04)
+            {/* 10 Candles standing flush on Tier 1 top deck */}
+            <div className="flex justify-center items-end gap-[5px] sm:gap-[6px] -mb-0.5 z-30">
+              {Array.from({ length: 10 }).map((_, i) =>
+                renderCandle(i, 1, 0.32 + i * 0.035)
               )}
             </div>
 
             {/* Tier 1 Frosting Top Lip */}
             <div
-              className="w-[144px] sm:w-[196px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#5a2b3b]/70 relative z-10 -mb-1.5"
+              className="w-[168px] sm:w-[224px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#5a2b3b]/70 relative z-10 -mb-1.5"
               style={{
                 background:
                   "linear-gradient(90deg, #1d0c13 0%, #3d1b27 32%, #522434 50%, #371824 72%, #1a0a10 100%)",
@@ -501,7 +501,7 @@ export const BirthdayCake: React.FC = () => {
 
             {/* Tier 1 Cake Body (clean, realistic dark velvet ganache, zero text) */}
             <div
-              className="relative w-[148px] sm:w-[200px] h-[64px] sm:h-[78px] shadow-[0_8px_18px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center border-x border-antique-gold/20 overflow-hidden rounded-b-[4px]"
+              className="relative w-[172px] sm:w-[228px] h-[64px] sm:h-[78px] shadow-[0_8px_18px_rgba(0,0,0,0.65)] flex flex-col items-center justify-center border-x border-antique-gold/20 overflow-hidden rounded-b-[4px]"
               style={{
                 background:
                   "linear-gradient(90deg, #10060a 0%, #261018 18%, #3c1926 36%, #2c121b 65%, #16090e 86%, #0d0508 100%)",
@@ -536,23 +536,23 @@ export const BirthdayCake: React.FC = () => {
 
           {/* ===================== TIER 2 (MIDDLE TIER + 6 SHOULDER CANDLES) ===================== */}
           <div className="relative flex flex-col items-center z-20 -mt-[2px]">
-            {/* Tier 2 Left Ledge Candles (3) sitting directly on Tier 2 frosting rim */}
-            <div className="absolute bottom-full left-1 sm:left-2.5 flex items-end gap-1.5 sm:gap-2 -mb-1 z-30">
+            {/* Tier 2 Left Ledge Candles (3) centered inside the 41px/58px exposed shoulder */}
+            <div className="absolute bottom-full left-0 w-[41px] sm:w-[58px] flex justify-center items-end gap-[3px] sm:gap-[5px] -mb-1 z-30">
               {Array.from({ length: 3 }).map((_, i) =>
-                renderCandle(8 + i, 2, 0.22 + i * 0.04)
+                renderCandle(10 + i, 2, 0.2 + i * 0.04)
               )}
             </div>
 
-            {/* Tier 2 Right Ledge Candles (3) sitting directly on Tier 2 frosting rim */}
-            <div className="absolute bottom-full right-1 sm:right-2.5 flex items-end gap-1.5 sm:gap-2 -mb-1 z-30">
+            {/* Tier 2 Right Ledge Candles (3) centered inside the 41px/58px exposed shoulder */}
+            <div className="absolute bottom-full right-0 w-[41px] sm:w-[58px] flex justify-center items-end gap-[3px] sm:gap-[5px] -mb-1 z-30">
               {Array.from({ length: 3 }).map((_, i) =>
-                renderCandle(11 + i, 2, 0.22 + (2 - i) * 0.04)
+                renderCandle(13 + i, 2, 0.2 + (2 - i) * 0.04)
               )}
             </div>
 
             {/* Tier 2 Frosting Top Lip */}
             <div
-              className="w-[232px] sm:w-[314px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#522434]/65 relative z-10 -mb-1.5"
+              className="w-[250px] sm:w-[338px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#522434]/65 relative z-10 -mb-1.5"
               style={{
                 background:
                   "linear-gradient(90deg, #18090f 0%, #341621 32%, #481f2e 50%, #30141e 72%, #15080d 100%)",
@@ -560,7 +560,7 @@ export const BirthdayCake: React.FC = () => {
             >
               {/* Realistic Contact Shadow under Tier 1 */}
               <div
-                className="mx-auto w-[156px] sm:w-[210px] h-full"
+                className="mx-auto w-[180px] sm:w-[238px] h-full"
                 style={{
                   background:
                     "radial-gradient(closest-side, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0) 100%)",
@@ -570,7 +570,7 @@ export const BirthdayCake: React.FC = () => {
 
             {/* Tier 2 Cake Body */}
             <div
-              className="relative w-[236px] sm:w-[320px] h-[72px] sm:h-[88px] shadow-[0_10px_22px_rgba(0,0,0,0.7)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[4px]"
+              className="relative w-[254px] sm:w-[344px] h-[72px] sm:h-[88px] shadow-[0_10px_22px_rgba(0,0,0,0.7)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[4px]"
               style={{
                 background:
                   "linear-gradient(90deg, #0d0508 0%, #210d14 18%, #361622 36%, #261018 65%, #13070c 86%, #0b0407 100%)",
@@ -605,25 +605,25 @@ export const BirthdayCake: React.FC = () => {
             </div>
           </div>
 
-          {/* ===================== TIER 3 (BOTTOM TIER + 8 SHOULDER CANDLES) ===================== */}
+          {/* ===================== TIER 3 (BOTTOM TIER + 6 SHOULDER CANDLES) ===================== */}
           <div className="relative flex flex-col items-center z-10 -mt-[2px]">
-            {/* Tier 3 Left Ledge Candles (4) sitting directly on Tier 3 frosting rim */}
-            <div className="absolute bottom-full left-0.5 sm:left-2 flex items-end gap-[3px] sm:gap-1.5 -mb-1 z-20">
-              {Array.from({ length: 4 }).map((_, i) =>
-                renderCandle(14 + i, 3, 0.08 + i * 0.035)
+            {/* Tier 3 Left Ledge Candles (3) centered inside the 41px/58px exposed shoulder */}
+            <div className="absolute bottom-full left-0 w-[41px] sm:w-[58px] flex justify-center items-end gap-[3px] sm:gap-[5px] -mb-1 z-20">
+              {Array.from({ length: 3 }).map((_, i) =>
+                renderCandle(16 + i, 3, 0.08 + i * 0.04)
               )}
             </div>
 
-            {/* Tier 3 Right Ledge Candles (4) sitting directly on Tier 3 frosting rim */}
-            <div className="absolute bottom-full right-0.5 sm:right-2 flex items-end gap-[3px] sm:gap-1.5 -mb-1 z-20">
-              {Array.from({ length: 4 }).map((_, i) =>
-                renderCandle(18 + i, 3, 0.08 + (3 - i) * 0.035)
+            {/* Tier 3 Right Ledge Candles (3) centered inside the 41px/58px exposed shoulder */}
+            <div className="absolute bottom-full right-0 w-[41px] sm:w-[58px] flex justify-center items-end gap-[3px] sm:gap-[5px] -mb-1 z-20">
+              {Array.from({ length: 3 }).map((_, i) =>
+                renderCandle(19 + i, 3, 0.08 + (2 - i) * 0.04)
               )}
             </div>
 
             {/* Tier 3 Frosting Top Lip */}
             <div
-              className="w-[322px] sm:w-[434px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#4b2030]/60 relative z-10 -mb-1.5"
+              className="w-[332px] sm:w-[454px] h-2.5 sm:h-3 rounded-t-[50%] border-t border-[#4b2030]/60 relative z-10 -mb-1.5"
               style={{
                 background:
                   "linear-gradient(90deg, #13060c 0%, #2c111b 32%, #3e1927 50%, #281018 72%, #11060a 100%)",
@@ -631,7 +631,7 @@ export const BirthdayCake: React.FC = () => {
             >
               {/* Realistic Contact Shadow under Tier 2 */}
               <div
-                className="mx-auto w-[244px] sm:w-[330px] h-full"
+                className="mx-auto w-[262px] sm:w-[354px] h-full"
                 style={{
                   background:
                     "radial-gradient(closest-side, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0) 100%)",
@@ -641,7 +641,7 @@ export const BirthdayCake: React.FC = () => {
 
             {/* Tier 3 Cake Body */}
             <div
-              className="relative w-[328px] sm:w-[440px] h-[80px] sm:h-[98px] shadow-[0_14px_28px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[6px]"
+              className="relative w-[336px] sm:w-[460px] h-[80px] sm:h-[98px] shadow-[0_14px_28px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center border-x border-antique-gold/18 overflow-hidden rounded-b-[6px]"
               style={{
                 background:
                   "linear-gradient(90deg, #0b0407 0%, #1c0b11 18%, #2e121c 36%, #200d14 65%, #11060a 86%, #090305 100%)",
@@ -676,7 +676,7 @@ export const BirthdayCake: React.FC = () => {
 
           {/* ===================== CAKE STAND & PEDESTAL ===================== */}
           <div
-            className="relative w-[350px] sm:w-[470px] max-w-[calc(100vw-24px)] h-4 sm:h-5 rounded-full shadow-[0_12px_24px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center -mt-[2px] z-20"
+            className="relative w-[354px] sm:w-[488px] max-w-[calc(100vw-20px)] h-4 sm:h-5 rounded-full shadow-[0_12px_24px_rgba(0,0,0,0.85)] border-t border-white/40 flex items-center justify-center -mt-[2px] z-20"
             style={{
               background:
                 "linear-gradient(90deg, #8c6d48 0%, #d4b896 25%, #f7ebd4 50%, #d4b896 75%, #8c6d48 100%)",
