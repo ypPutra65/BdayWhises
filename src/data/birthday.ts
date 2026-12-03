@@ -36,8 +36,8 @@ export const birthdayData: BirthdayData = {
   revealSubline: "Chapter XXII",
   revealAge: "22",
   revealBottomLines: [
-    "ANOTHER YEAR OF GROWTH",
-    "AND BEAUTIFUL POSSIBILITIES"
+    "MAY ALL YOUR",
+    "DREAMS COME TRUE"
   ],
   letter: {
     salutation: "Happy 22nd Birthday, Bella!",
