@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { fadeInMusic, fadeOutAndPauseMusic } from "@/lib/musicFade";
 
 interface MusicPlayerProps {
   showButton?: boolean;
@@ -36,13 +37,15 @@ export const MusicPlayer: React.FC<MusicPlayerProps> = ({ showButton = false }) 
     const audio = audioRef.current;
     if (!audio) return;
 
-    if (audio.paused) {
-      audio.play().then(() => setIsPlaying(true)).catch((err) => {
+    if (!isPlaying || audio.paused) {
+      setIsPlaying(true);
+      fadeInMusic(audio, 1200, false).catch((err) => {
+        setIsPlaying(false);
         console.warn("Playback error:", err);
       });
     } else {
-      audio.pause();
       setIsPlaying(false);
+      fadeOutAndPauseMusic(audio, 700);
     }
   };
 

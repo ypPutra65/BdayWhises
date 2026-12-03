@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { motion } from "framer-motion";
+import { fadeInMusic } from "@/lib/musicFade";
 
 interface EnvelopeProps {
   isOpen: boolean;
@@ -103,18 +104,13 @@ export const Envelope: React.FC<EnvelopeProps> = ({
       playPaperSlideSound();
     }, 380);
 
-    // Directly trigger background music from click event to bypass browser autoplay policy
+    // Directly trigger background music with smooth fade-in from click event
     try {
       const bgMusic = document.getElementById("bg-music") as HTMLAudioElement | null;
       if (bgMusic) {
-        bgMusic.currentTime = 0;
-        bgMusic.volume = 0.75;
-        const playPromise = bgMusic.play();
-        if (playPromise !== undefined) {
-          playPromise.catch((err) => {
-            console.warn("Direct play waiting for document interaction:", err);
-          });
-        }
+        fadeInMusic(bgMusic, 1800, true).catch((err) => {
+          console.warn("Direct play waiting for document interaction:", err);
+        });
       }
     } catch (err) {
       console.warn("Audio trigger error:", err);

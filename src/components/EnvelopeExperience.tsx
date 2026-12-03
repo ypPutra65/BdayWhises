@@ -10,6 +10,7 @@ import { BirthdayCake } from "./BirthdayCake";
 import { FloatingParticles } from "./FloatingParticles";
 import { MusicPlayer } from "./MusicPlayer";
 import { birthdayData } from "@/data/birthday";
+import { fadeInMusic } from "@/lib/musicFade";
 
 export const EnvelopeExperience: React.FC = () => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -28,13 +29,11 @@ export const EnvelopeExperience: React.FC = () => {
     if (isOpen) return;
     setIsOpen(true);
 
-    // Audio starts playing automatically ONLY when user opens the envelope
+    // Fallback trigger only if Envelope click didn't already start playback
     try {
       const bgMusic = document.getElementById("bg-music") as HTMLAudioElement | null;
-      if (bgMusic) {
-        bgMusic.currentTime = 0;
-        bgMusic.volume = 0.75;
-        bgMusic.play().catch((err) => {
+      if (bgMusic && bgMusic.paused) {
+        fadeInMusic(bgMusic, 1800, true).catch((err) => {
           console.warn("Audio play on envelope open:", err);
         });
       }
